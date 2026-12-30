@@ -4,11 +4,11 @@
 
 I gave a player in ViZDoom one chance to move. Then I replayed the fight from the same seed and tried the other direction.
 
-**The velocity was readable. The dodge was wrong.** In 426 matched pairs, reversing player momentum reversed the only move that saved the player. Action JEPA got both moves right in just **one pair**. A linear probe on its frozen history could recover the direction in all 426. A probe on a random encoder could too. [Read Experiment 04](docs/velocity.md).
+**The model remembers momentum and predicts its effect badly.** On 133 pairs of fights where reversing momentum reversed the only escape, Action JEPA got both decisions right twice. Keeping its imagined futures and refitting the scorer raised that to 52. Giving the original scorer real future frames raised it to 50. [Read Experiment 05](docs/decision.md).
 
-[Download the experiment](https://github.com/mcrimi/doomed/archive/refs/heads/main.zip) and open **doomed.html**. Choose **Motion** to explore the heatmap. Switch between correct dodges and survival, select a cell for exact counts, then compare probes on familiar and held-out projectile speeds. The report works offline.
+[Download the experiment](https://github.com/mcrimi/doomed/archive/refs/heads/main.zip) and open **doomed.html**. Choose **Decision** to compare interventions on the same fights. Choose **Motion** for the velocity heatmap and frozen probes. The report works offline.
 
-[![Action JEPA picks the right direction from rest and struggles at high lateral velocities](docs/velocity.png)](docs/velocity.md)
+[![Pairs won with different scoring rules on imagined and observed futures](docs/decision.png)](docs/decision.md)
 
 ## The lab notebook
 
@@ -19,13 +19,14 @@ I gave a player in ViZDoom one chance to move. Then I replayed the fight from th
 | [02 · One intervention](docs/override.md) | A shared alarm trained on stationary players also helped moving players. The simple baseline remains hard to beat. | [Plan recorded in advance](https://github.com/mcrimi/doomed/blob/800c3c7/docs/override.md) · [512 runs](override.csv) |
 | [03 · Move the walls, speed up the shots](docs/transfer.md) | With Action JEPA, 218 of 256 moving players survived in the original room, 200 in the taper, 160 with faster shots and 140 with both changes. | [4,096 decisions](transfer/trials.csv) · [Paired estimates](transfer/summary.json) |
 | [04 · Same spot, different momentum](docs/velocity.md) | At training shot speed, Action JEPA chose correctly in 52/52 decisive cases from rest and 71/179 at the highest player speeds. The probes could read relative lateral velocity far better than forward velocity on held-out speeds. | [7,200 decisions](velocity/choices.csv) · [Heatmap](velocity/heatmap.csv) · [Frozen probes](velocity/probes.csv) |
-| [05 · One tic later](docs/moonshot.md) · proposed | Always guessing that one extra tic changes nothing gets 94.1% accuracy and misses every change in the pilot. Can a model locate those changes? | [Derivation and proposed test](docs/moonshot.md) |
+| [05 · Where does the dodge break?](docs/decision.md) | The left–right difference still encodes motion. The original scorer uses it poorly, and the predicted change under momentum reversal usually points against the observed change. | [6,912 test decisions](decision/margins.csv) · [Paired comparisons](decision/results.csv) · [Alignment](decision/alignment.csv) |
+| [06 · One tic later](docs/moonshot.md) · proposed | Always guessing that one extra tic changes nothing gets 94.1% accuracy and misses every change in the pilot. Can a model locate those changes? | [Derivation and proposed test](docs/moonshot.md) |
 
 [Snakeformer](https://github.com/mcrimi/snakeformer) taught me that a model can get almost every frame right and still break the game. Here I want to know which mistakes change a decision. The player faces two layouts of one [ViZDoom](https://vizdoom.farama.org/) scenario and has two actions. The experiment tests compact predictors trained from scratch. It says little about larger models or other maps.
 
 ## Reproduce
 
-Tested on Linux, Python 3.12 and CPU PyTorch. No commercial game files, credentials, GPU or paid endpoints are needed. The engine uses the included Take Cover scenario. Raw frames, training checkpoints and the virtual environment stay local. Experiment 03 includes a frozen inference snapshot so you can run Experiments 03 and 04 without retraining the controllers.
+Tested on Linux, Python 3.12 and CPU PyTorch. No commercial game files, credentials, GPU or paid endpoints are needed. The engine uses the included Take Cover scenario. Raw frames, training checkpoints and the virtual environment stay local. Experiment 03 includes a frozen inference snapshot so you can run Experiments 03–05 without retraining the controllers.
 
 ```sh
 python -m venv .venv
@@ -33,6 +34,12 @@ source .venv/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-ml.txt
 python -m unittest -v
+
+# Experiment 05. The online and target networks stay frozen.
+python decision_data.py  # collect histories and both actual four-tic futures
+python decision.py       # score interventions and probe frozen features
+python decision_stats.py # bootstrap matched changes from the margins
+python report.py         # rebuild the offline report
 
 # Experiment 04. Only the diagnostic regressions are fitted.
 python motion.py         # collect the 45 conditions in ViZDoom
@@ -59,6 +66,6 @@ For the original pilot, follow [the separate instructions](PILOT.md). Running th
 
 ## Keeping this useful
 
-Each new run gets a [numbered note](docs/template.md). Commit the question, comparison, sample and stopping rule before evaluating on fresh seeds. Append what failed and what changed, link the raw outcomes and add a row above. Keep all branches from a seed in one split. Seeds 0–2643 have been used. Start new held-out work at 2644 or later and check for matching histories.
+Each new run gets a [numbered note](docs/template.md). Commit the question, comparison, sample and stopping rule before evaluating on fresh seeds. Append what failed and what changed, link the raw outcomes and add a row above. Keep all branches from a seed in one split. Seeds 0–3059 have been used. Start new held-out work at 3060 or later and check for matching histories.
 
-The next control I’d run is to reach the same position and velocity with a different acceleration history. If the probe still works, that weakens the explanation that it recognized our particular maneuver.
+The next test should make it costly to follow momentum blindly. Can a predictor tell when waiting one more tic changes the only escape, holding position, velocity and shot direction as close as the engine allows? See [the timing proposal](docs/moonshot.md).

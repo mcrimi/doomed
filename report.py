@@ -9,6 +9,20 @@ from analyze import read
 ROOT = Path(__file__).resolve().parent
 
 
+def decision_data():
+    counts = {}
+    with (ROOT / "decision/responses.csv").open() as f:
+        for r in csv.DictReader(f):
+            values = counts.setdefault(r["condition"], {}).setdefault(
+                r["rule"], [0, 0, 0]
+            )
+            if float(r["both"]) not in (0, 1):
+                raise ValueError("Chart needs a separate category for ties")
+            bucket = 0 if float(r["both"]) else 1 if float(r["response"]) > 0 else 2
+            values[bucket] += 1
+    return counts
+
+
 def motion_data():
     def read_table(name):
         with (ROOT / "velocity" / (name + ".csv")).open() as f:
@@ -62,6 +76,7 @@ def render(data, pilot):
         rows.append(f"<tr><th scope='row'>{title}</th>{''.join(counts)}</tr>")
     report = {"models": data["models"], "policies": {}, "pilot": pilot}
     report["motion"] = motion_data()
+    report["decision"] = decision_data()
     report["shifts"] = json.loads((ROOT / "transfer/summary.json").read_text())
     for name in ("idle", "moving"):
         policy = data["policies"][name]

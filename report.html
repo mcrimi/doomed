@@ -228,6 +228,43 @@ footer a{color:var(--mint)}
  .v-controls select{display:block;margin:6px 0 0;width:100%}
  .v-controls button{padding:10px;font-size:11px}
 }
+#decision{padding-top:25px}
+#decision-chart{padding:26px 0 16px}
+.d-lede{max-width:53em;font-size:18px;color:var(--muted);margin-top:16px}
+.d-controls{margin:28px 0 19px}
+#d-grid{display:grid;grid-template-columns:1.2fr 2fr 2fr;column-gap:22px;align-items:stretch;border-top:2px solid}
+.d-head{padding:16px 0 12px;color:var(--muted)}
+#d-grid button,.d-label{border-top:1px solid var(--edge);padding:13px 0 15px}
+.d-label{display:flex;flex-direction:column;justify-content:center;font-size:18px;line-height:1.24;font-weight:bold;letter-spacing:-.025em}
+.d-label small{color:var(--muted);font-weight:400;font-size:14px;letter-spacing:0;margin-top:4px}
+#d-grid button{display:block;text-align:left;font:700 19px/1.25 var(--mono);letter-spacing:-.05em;position:relative}
+#d-grid button:hover,#d-grid button[aria-pressed=true]{box-shadow:none;background:#e4eae0}
+#d-grid button[aria-pressed=true]:before{position:absolute;content:'';inset:0 -7px;outline:2px solid var(--ink)}
+#d-grid button span{display:flex;justify-content:space-between;align-items:baseline}
+#d-grid button small{font-size:15px;color:var(--muted)}
+#d-grid .d-bar{display:flex;align-items:stretch;height:14px;margin-top:8px;overflow:hidden}
+.d-legend{display:flex;flex-wrap:wrap;gap:9px 22px;margin:9px 0 19px;justify-content:flex-end;font-size:11px;letter-spacing:.02em}
+.d-legend span:before{content:'';display:inline-block;height:10px;width:10px;margin-right:7px}
+.d-legend span:first-child:before,.d-bar i:first-child{background:#007565}
+.d-legend span:nth-child(2):before,.d-bar i:nth-child(2){background:#d6af64}
+.d-legend span:last-child:before,.d-bar i:last-child{background:#bc462d}
+#d-detail{background:var(--ink);color:var(--paper);padding:17px 20px}
+#d-detail strong{font-family:var(--mono);color:var(--mint);margin-right:10px}
+@media(max-width:760px){
+ #d-grid{grid-template-columns:1fr 1.1fr 1.1fr;column-gap:11px}
+ .d-label,#d-grid button{font-size:14px}
+ .d-label small,.d-head,#d-grid button small{font-size:10px}
+ #d-grid button[aria-pressed=true]:before{inset:0 -3px}
+ #d-grid button span{display:block}
+ #d-grid button small{display:block}
+ .d-controls button{font-size:10px;padding:8px 5px;flex:1}
+ .d-controls .toggles{width:100%}
+ .d-legend{justify-content:flex-start;gap:7px 11px;font-size:10px}
+ #d-detail{font-size:15px}
+ .d-lede{font-size:16px}
+ .nav{height:auto;min-height:68px;gap:10px;padding:12px 0}
+}
+@media(max-width:380px){nav{gap:7px}nav a{letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -235,7 +272,7 @@ footer a{color:var(--mint)}
 <div class="wrap">
 <div class="nav">
 <a class="brand" href="#start"><span class="mark"></span>Last Tic</a>
-<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a><a href="#velocity">Motion</a></nav>
+<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a><a href="#velocity">Motion</a><a href="#decision">Decision</a></nav>
 </div>
 <div class="hero">
 <div>
@@ -448,12 +485,31 @@ footer a{color:var(--mint)}
 <p style="margin-top:16px;max-width:48em">After seeing the sweep, I tried following the direction decoded by the velocity probe. That rule got both decisions right in all 426 pairs. So did a probe on random features. The motion cue was accessible even without training the encoder. The extra labels and the rule came from outside the original controller. At player speeds of ±1, the controller won 449 of 515 decisive cases. Following the JEPA probe won 405.</p>
 <p class="note"><a href="docs/velocity.md">Protocol and limits</a> &nbsp; / &nbsp; <a href="velocity/heatmap.csv">Heatmap</a> &nbsp; / &nbsp; <a href="velocity/probes.csv">Probe results</a> &nbsp; / &nbsp; <a href="velocity/choices.csv">All forks</a></p>
 </div></section>
+<section class="wrap" id="decision">
+<div id="decision-chart">
+<div class="section-tag"><span>08</span>Experiment 05 &nbsp; / &nbsp; Action JEPA</div>
+<h2>Where does the dodge break?</h2>
+<p class="d-lede">Reverse the player’s motion and the only escape switches sides. To win a pair, the controller has to pick both dodges correctly. What changes if we replace the scorer, the imagined futures, or both?</p>
+<div class="flex d-controls">
+<div class="toggles" role="group" aria-label="Experiment condition">
+<button data-dcase="normal" aria-pressed="true">Original shot</button><button data-dcase="fast" aria-pressed="false">Faster shot</button><button data-dcase="alternate" aria-pressed="false">New approach</button></div>
+<span id="d-support" class="mono"></span></div>
+<div id="d-grid" role="group" aria-label="Matched pairs won by scorer and source of futures"></div>
+<div class="d-legend mono"><span>Both right</span><span>Correct direction, too small</span><span>Wrong direction or no shift</span></div>
+<div id="d-detail" aria-live="polite"></div>
+<p class="note">Each bar covers the same pairs at player velocities −4 and +4. Select a bar to see why decisions failed. Observed futures use actual frames four tics after each move and are available only in the simulator replay.</p>
+</div>
+<p class="finding">With a new shared scorer, the model’s preference moved toward the correct side on all 133 original pairs. On 81 of them, the shift was too small to change the decision.</p>
+<p class="d-lede">The original scorer applies the same weights to both futures. Subtract the scores and everything the two futures share cancels. A new linear rule using only their average got 105 pairs right. That rule can exploit a motion cue without comparing actions.</p>
+<p class="d-lede">The transition has a problem too. When momentum reversed, the predicted change in the left–right difference usually pointed against the change in the actual encoded frames. The mean cosine was −0.67. A probe can decode motion even when the forecast gets its effect wrong.</p>
+<p class="note"><a href="docs/decision.md">Protocol and interpretation</a> &nbsp; / &nbsp; <a href="decision/results.csv">Paired intervals</a> &nbsp; / &nbsp; <a href="decision/margins.csv">Every score gap</a> &nbsp; / &nbsp; <a href="decision/alignment.csv">Alignment</a></p>
+</section>
 </main>
 <footer><div class="wrap flex"><a href="index.html">Pilot explorer ↗</a><a href="README.md">Reproduce ↗</a><a href="results.json">Results JSON ↗</a><a href="#start">Top ↑</a></div></footer>
 <script type="application/json" id="results-json">__DOOMED_RESULTS__</script>
 <script>
 const el=id=>document.getElementById(id);
-const {models,policies,pilot,motion}=JSON.parse(el('results-json').textContent);
+const {models,policies,pilot,motion,decision}=JSON.parse(el('results-json').textContent);
 const pct=n=>(100*n).toFixed(1)+'%';
 const ci=pair=>pair ? pair.map(x=>(x*100).toFixed(1)).join('–')+'%' : '—';
 const keys=Object.keys(models);
@@ -677,6 +733,42 @@ el('v-model').onchange=drawMap;el('v-net').onchange=drawProbes;
 document.querySelectorAll('[data-vmetric]').forEach(b=>b.onclick=()=>{metric=b.dataset.vmetric;drawMap()});
 document.querySelectorAll('[data-vsplit]').forEach(b=>b.onclick=()=>{split=b.dataset.vsplit;drawProbes()});
 drawMap();drawProbes();
+const dLabels=[
+ ['frozen','Original scorer','Trained from rest'],
+ ['shared','Refit scorer','Same survival objective'],
+ ['diff','Difference only','Left minus right'],
+ ['mean','Average only','Shared information'],
+ ['joint','Both together','Average and difference']
+];
+let dCase='normal',dRule='pred_shared';
+function renderDecision(){
+ const record=decision[dCase],grid=el('d-grid'), count=record.pred_frozen.reduce((s,n)=>s+n,0);
+ el('d-support').textContent='Shot speed '+(dCase==='fast'?13:10)+' · '+count+' pairs';
+ grid.innerHTML='<div class="d-head mono">Scoring rule</div><div class="d-head mono">Imagined futures</div><div class="d-head mono">Observed futures</div>';
+ for(const [rule,label,note] of dLabels){
+   grid.insertAdjacentHTML('beforeend','<div class="d-label">'+label+'<small>'+note+'</small></div>');
+   for(const src of ['pred','real']){
+     const key=src+'_'+rule,vals=record[key],won=vals[0],btn=document.createElement('button');
+     const desc=label+' · '+(src==='real'?'observed':'imagined');
+     btn.setAttribute('aria-label',desc+', '+won+' of '+count+' pairs won');
+     btn.dataset.rule=key;
+     btn.innerHTML='<span>'+won+' / '+count+'<small>'+pct(won/count)+'</small></span><span class="d-bar">'+vals.map(v=>'<i style="width:'+v/count*100+'%"></i>').join('')+'</span>';
+     function select(){
+       dRule=key;
+       grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===key));
+       const failed=vals[2] ? 'On '+vals[2]+' pairs the preference moved away from the new escape or stayed fixed.' : 'The preference moved toward the new escape in every pair.';
+       el('d-detail').innerHTML='<strong>'+desc+'</strong> '+failed+' In '+vals[1]+' pairs it moved the right way but fell short.';
+     }
+     btn.onclick=select;grid.append(btn);
+     btn.setAttribute('aria-pressed',key===dRule);
+     if(key===dRule)select();
+   }
+ }
+ document.querySelectorAll('[data-dcase]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dcase===dCase));
+}
+document.querySelectorAll('[data-dcase]').forEach(b=>b.onclick=()=>{dCase=b.dataset.dcase;renderDecision()});
+renderDecision();
+
 </script>
 </body>
 </html>
