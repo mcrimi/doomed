@@ -75,3 +75,70 @@ def arena(condition, inspect=False):
         finally:
             game.close()
             os.chdir(root)
+
+
+def check_rooms():
+    """Manipulation checks with old seed 1. The learner never sees these objects."""
+    import math
+
+    import numpy as np
+
+    import collect
+
+    observations = {}
+    for name, (taper, fast) in CONDITIONS.items():
+        with arena(name, inspect=True) as game:
+            collect.start(game, 1)
+            state = game.get_state()
+            vertices = sorted((line.x1, line.y1) for line in state.sectors[0].lines)
+            bounds = [256, 512] if taper else [0, 768]
+            assert [y for x, y in vertices if x == -448] == bounds
+            assert [(x, y) for x, y in vertices if x != -448] == [
+                (0, 0),
+                (0, 768),
+                (128, 0),
+                (128, 768),
+            ]
+            spawn = sorted((o.name, o.position_x, o.position_y) for o in state.objects)
+            frame = state.screen_buffer.copy()
+            for tic in range(1, 90):
+                collect.until(game, collect.IDLE, 1)
+                balls = [
+                    o
+                    for o in game.get_state().objects
+                    if o.name in ("DoomImpBall", "FasterBall")
+                ]
+                if balls:
+                    break
+            if not balls:
+                raise ValueError("No projectile")
+            ball = balls[0]
+            speed = math.hypot(ball.velocity_x, ball.velocity_y)
+            assert abs(speed - (13 if fast else 10)) < 0.001
+            collect.start(game, 1)
+            collect.until(game, collect.LEFT, 65)
+            position = game.get_game_variable(vzd.GameVariable.POSITION_Y)
+            observations[name] = (frame, spawn, tic, position)
+            print(
+                name,
+                "speed",
+                round(speed, 4),
+                "launch",
+                tic,
+                "left y",
+                round(position, 3),
+            )
+    for name, (frame, spawn, tic, position) in observations.items():
+        taper, fast = CONDITIONS[name]
+        same_geometry = observations["taper" if taper else "original"]
+        np.testing.assert_array_equal(frame, same_geometry[0])
+        assert (
+            spawn == observations["original"][1] and tic == observations["original"][2]
+        )
+        assert position == same_geometry[3]
+    assert not np.array_equal(observations["taper"][0], observations["original"][0])
+    assert observations["taper"][3] < observations["original"][3]
+
+
+if __name__ == "__main__":
+    check_rooms()
