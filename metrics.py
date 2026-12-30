@@ -96,3 +96,20 @@ def evaluate(seed, y, scores, reference=None):
             name = prefix + key
             result[name], result[name + "_ci95"] = _ratios(index, values, eligible)
     return result
+
+
+def paired_mean(seed, values):
+    """Mean per observation and 95% percentile interval resampling whole seeds."""
+    values = np.asarray(values, dtype=float)
+    if (
+        values.ndim != 1
+        or len(values) == 0
+        or values.shape != np.shape(seed)
+        or not np.isfinite(values).all()
+    ):
+        raise ValueError("expected one finite value per observation")
+    return _ratios(
+        np.unique(seed, return_inverse=True)[1],
+        values,
+        np.ones(len(values), dtype=bool),
+    )
