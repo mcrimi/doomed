@@ -1,0 +1,17 @@
+{
+  "fit": {
+    "all": 2700,
+    "hits": 2532,
+    "matches_fit": 2700
+  },
+  "seen": {
+    "all": 2160,
+    "hits": 2021,
+    "matches_fit": 18
+  },
+  "omitted": {
+    "all": 1440,
+    "hits": 1359,
+    "matches_fit": 0
+  }
+}

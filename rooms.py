@@ -16,7 +16,7 @@ CONDITIONS = {
 }
 
 
-def scenario(taper, fast):
+def scenario(taper, fast, *, speed=None):
     # Keep the encounter script, spawns, textures and lighting from the local install.
     base = (Path(vzd.scenarios_path) / "take_cover.wad").read_bytes()
     magic, count, directory = struct.unpack_from("<4sii", base)
@@ -44,27 +44,33 @@ def scenario(taper, fast):
                     pat, f"x = -448.000;\ny = {new}.000;".encode()
                 )
         append(name, payload)
-    if fast:
+    speed = (13 if fast else 10) if speed is None else speed
+    if not isinstance(speed, int) or not 1 <= speed <= 20:
+        raise ValueError("Invalid projectile speed")
+    if speed != 10:
         append(
             b"DECORATE",
-            b"actor FasterBall : DoomImpBall replaces DoomImpBall { Speed 13 }\n",
+            f"actor FasterBall : DoomImpBall replaces DoomImpBall {{ Speed {speed} }}\n".encode(),
         )
     struct.pack_into("<ii", output, 4, len(entries), len(output))
     return bytes(output) + b"".join(entries)
 
 
 @contextmanager
-def arena(condition, inspect=False):
+def arena(condition, inspect=False, *, speed=None, analog=False):
     root = Path.cwd()
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         os.chdir(tmp)
         game = vzd.DoomGame()
         try:
             game.load_config(str(Path(vzd.scenarios_path) / "take_cover.cfg"))
-            if condition != "original":
+            if condition != "original" or speed not in (None, 10):
                 path = Path(tmp) / "room.wad"
-                path.write_bytes(scenario(*CONDITIONS[condition]))
+                path.write_bytes(scenario(*CONDITIONS[condition], speed=speed))
                 game.set_doom_scenario_path(str(path))
+            if analog:
+                game.clear_available_buttons()
+                game.add_available_button(vzd.Button.MOVE_LEFT_RIGHT_DELTA, 50)
             game.set_window_visible(False)
             game.set_sound_enabled(False)
             game.set_screen_resolution(vzd.ScreenResolution.RES_160X120)
