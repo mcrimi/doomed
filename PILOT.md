@@ -36,6 +36,8 @@ These numbers measure direction selection at a privileged time. At seven tics th
 
 ## The larger experiment
 
+This section records the proposal from the pilot. See the [research log](README.md) for the completed comparisons and their limits.
+
 [Snakeformer](https://github.com/mcrimi/snakeformer) showed how frame accuracy can hide a broken game. [GameNGen](https://arxiv.org/abs/2408.14837) demonstrated real-time neural Doom simulation. [Twin Rollouts](https://arxiv.org/abs/2608.08982) formalizes branching with shared noise. The question here is whether the quality of a model's imagined futures predicts its ability to intervene in time.
 
 **Give the model one override per episode.** It sees the player's recent frames and actions as they happen. Every tic it can wait, or take control for 35 tics with one maneuver. It sees no countdown. Start with held strafes, then test braking, reversals and short bursts. Return control to a scripted player on a fixed schedule. Fix the scoring horizon at episode start. Include runs that survive without help. For each policy and seed, replay waiting and each possible intervention time and maneuver. Measure survival gained over no intervention, unnecessary interventions that turn wins into losses, and how much of the best available gain the model recovers. Report the hindsight ceiling separately since it has future information.

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doomed? | Last Tic</title>
+<style>
+:root{--night:#111214;--paper:#f4f1e9;--red:#ff583a;--ink:#16181b;--muted:#545651;--edge:#c8c7be;--teal:#007565;--mint:#95e5bb;--danger:#bb3011;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:26px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+header,.dark,footer{background:var(--night);color:var(--paper)}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.08em}
+a:hover{text-decoration:underline}
+button,select{font:inherit;border-radius:0;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.38}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #4792ff;outline-offset:4px}
+button{background:transparent;border:0}
+button:hover:not(:disabled){box-shadow:inset 0 0 0 2px currentColor}
+.wrap{width:min(1110px,90%);margin:0 auto}
+.flex,nav,.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.mono,nav a,.nav,.section-tag,button,select,summary,.key,footer{font:700 12px/1.4 var(--mono);letter-spacing:.055em;text-transform:uppercase}
+nav a,.nav a{text-decoration:none}
+nav a{color:#c0c1bd}
+nav{gap:30px}
+.brand{display:flex;align-items:center;gap:11px;font-size:15px}
+.mark{background:var(--red);width:28px;height:22px;clip-path:polygon(0 0,24% 0,24% 68%,38% 68%,38% 0,62% 0,62% 68%,76% 68%,76% 0,100% 0,100% 100%,0 100%)}
+.nav{height:78px;border-bottom:1px solid #3b3d3d}
+.hero{display:grid;grid-template-columns:1.13fr 1fr;gap:5%;align-items:center;padding:62px 0 64px}
+.hero-label{color:var(--red);letter-spacing:.11em}
+h1{margin:26px 0 30px;line-height:0}
+h1 svg{width:100%;overflow:visible}
+h2,h3{line-height:1.04;margin:0;font-weight:750;letter-spacing:-.052em;text-wrap:balance}
+h2{font-size:clamp(36px,4.1vw,56px)}
+h3{font-size:clamp(24px,3vw,34px)}
+p{margin:0}
+p+p{margin-top:.85em}
+.dek{font-size:clamp(26px,2.45vw,36px);line-height:1.14;letter-spacing:-.035em;max-width:24em;text-wrap:balance}
+.sub{color:#c0c2be;font-size:17px;max-width:27em;margin:22px 0}
+.jump{color:var(--red);text-decoration:none;display:inline-block}
+.cabinet{border:1px solid #464645;background:#17181a;box-shadow:7px 7px #060707}
+.cabinet .flex{padding:14px 18px;font-size:11px;color:#e8e4dc;gap:6px}
+.cabinet .source{color:#aaaba9}
+.screen{--phosphor:var(--red);position:relative;text-align:center;background:radial-gradient(closest-side at 50% 44%,#3e201d,transparent),#0b0d0d;padding:10px 8px 20px;border-block:1px solid #424241;overflow:hidden}
+.screen.good{--phosphor:var(--mint);background:radial-gradient(closest-side at 50% 44%,#193d31,transparent),#0b0d0d}
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0003 3px 4px)}
+.screen svg{height:158px;width:100%;display:block;color:var(--phosphor)}
+#icon{filter:drop-shadow(0 0 10px color-mix(in srgb,currentColor 34%,transparent))}
+#outcome{display:block;font:bold 24px/1.1 var(--mono);text-transform:uppercase;color:var(--phosphor);letter-spacing:-.045em}
+#timing{padding:14px 16px;display:grid;gap:12px}
+#timing .mono{color:#c3c5c1;font-size:11px}
+.toggles{display:flex;gap:5px}
+.toggles button,.pager button,.pager select,.filter{border:1px solid var(--edge);padding:11px 15px;letter-spacing:0}
+.toggles button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.dark button,.dark select{border-color:#535656}
+.dark select{background:#202224}
+.dark .toggles button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#timing button{flex:1;white-space:nowrap;padding:10px 3px;font-size:14px}
+#timing button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#0a0c0c}
+section{padding:67px 0}
+.section-tag{color:var(--muted);margin-bottom:15px}
+.section-tag span{color:var(--danger);margin-right:12px}
+.dark .section-tag{color:#b7bab4}
+.dark .section-tag span{color:var(--red)}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:start}
+.intro h2{max-width:13em}
+.intro p{color:var(--muted)}
+.bar-head{padding-top:35px;padding-bottom:17px}
+.bar-head h3{font-size:24px;letter-spacing:-.04em}
+.bar-head p{color:var(--muted);font-size:15px;margin-top:5px}
+.bars{border-top:2px solid var(--ink)}
+.bar{display:grid;grid-template-columns:174px 1fr 80px 140px;gap:18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--edge)}
+.bar strong{font-size:16px;letter-spacing:-.015em}
+.value{font:bold 19px var(--mono);text-align:right;letter-spacing:-.06em}
+.bar small{font:13px var(--mono);text-align:right;color:var(--muted)}
+.track{position:relative;height:17px;background:#e0dfd7}
+.track:before{content:"";position:absolute;inset:-6px auto -6px 50%;border-left:1px dashed #262a2ac9;z-index:1}
+.fill{height:100%;background:#313638}
+.track .interval{position:absolute;top:50%;height:3px;transform:translateY(-50%);background:white;box-shadow:0 0 0 1px #1f2528}
+.note{color:var(--muted);font-size:14px;line-height:1.45;margin-top:13px}
+.finding{font:clamp(22px,2vw,29px)/1.35 Georgia,serif;letter-spacing:-.019em;margin-top:34px;max-width:39em;border-left:4px solid var(--red);padding-left:20px}
+.dark p,.dark .note{color:#b7bab7}
+.dark .dek{color:var(--paper)}
+#timing .flex{padding:2px 0 0}
+.intro .research{max-width:25em;margin-top:23px;color:var(--ink)}
+.dark h2+p{margin-top:17px;max-width:43em}
+.dark .toggles{margin-top:5px}
+.console{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding-top:33px}
+.diagram{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;padding:18px 0}
+.diagram button{aspect-ratio:1;line-height:1;padding:0;color:#080a0a;letter-spacing:0}
+.diagram button[aria-pressed=true]{outline-offset:1px;outline:2px solid white}
+.win{background:var(--mint)}
+.loss{background:var(--red)}
+.tie{background:#eee3bb}
+.same{background:#515656}
+.key{display:flex;gap:15px;flex-wrap:wrap;font-size:11px}
+.key span{display:flex;align-items:center;gap:7px}
+.key i{width:12px;height:12px}
+.console-label{padding-bottom:1px}
+select.filter{max-width:100%;text-align:left}
+.pager{gap:5px;display:flex}
+.pager select{flex:1}
+.engine{margin:18px 0 23px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.engine div{border-block:1px solid #535656;padding:14px 0}
+.engine b{font-weight:700;display:block;font-size:24px;line-height:1.3;letter-spacing:-.04em}
+.engine small,.muted{color:#bdbfb9}
+.saved{color:var(--mint)}
+.died{color:var(--red)}
+.vote{display:grid;grid-template-columns:1.3fr .65fr .7fr;gap:10px;align-items:center;min-height:43px;border-bottom:1px solid #3b3c3d;font-size:15px}
+.vote :last-child{text-align:right}
+.vote .mono{font-size:11px}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+summary{padding:19px 0;cursor:pointer;font-size:14px}
+details{border-block:1px solid var(--edge);margin-top:38px}
+.method{columns:2;column-gap:6%;padding-bottom:30px}
+.method p{break-inside:avoid;margin-bottom:15px;color:var(--muted);font-size:16px}
+.method b{color:var(--ink)}
+footer .flex{padding:24px 0}
+footer a{color:var(--mint)}
+@media(max-width:950px){
+ .hero{grid-template-columns:1fr 1fr}
+ .bar{grid-template-columns:145px 1fr 72px 120px;gap:12px}
+ .console{gap:4%}
+ .diagram{gap:3px}
+ .nav{height:68px}
+}
+@media(max-width:760px){
+ .hero,.intro,.console{grid-template-columns:1fr;gap:26px}
+ .hero{padding:36px 0 44px}
+ .hero h1{max-width:440px;margin:20px 0 23px}
+ .hero .jump{display:none}
+ .sub{margin:15px 0 0;font-size:16px}
+ .screen{padding:2px 0 15px}
+ .screen svg{height:108px}
+ #outcome{font-size:21px}
+ .cabinet .flex{padding:11px 14px}
+ nav{gap:16px}
+ nav a{font-size:11px}
+ .brand{font-size:12px}
+ .mark{width:22px;height:17px}
+ section{padding:44px 0}
+ .bar-head{padding-top:25px}
+ .bar{grid-template-columns:1fr 70px 106px;gap:9px;padding:11px 0}
+ .bar strong{font-size:15px}
+ .bar small{font-size:11px}
+ .value{font-size:16px}
+ .track{grid-row:2;grid-column:1/-1;height:12px}
+ .method{columns:1}
+ .console{gap:34px}
+ .diagram{max-width:480px}
+ .intro{gap:19px}
+ .dark .toggles{margin-top:0}
+ .toggles button,.filter{font-size:11px;padding:10px}
+}
+@media(max-width:420px){
+ nav{gap:11px}
+ nav a{font-size:10px}
+ .cabinet .flex{font-size:10px;letter-spacing:.02em}
+ .bar{grid-template-columns:1fr 55px 98px}
+ .bar strong{font-size:14px}
+ .key{gap:9px}
+ .filter{width:100%}
+ .diagram button{font-size:10px}
+}
+#alarm table{width:100%;border-collapse:collapse;font-size:clamp(13px,2vw,18px);font-variant-numeric:tabular-nums}
+#alarm td,#alarm th{text-align:right;padding:10px 2px;border-bottom:1px solid var(--edge)}
+#alarm th:first-child{text-align:left}
+#alarm tr:nth-child(2) td{color:var(--teal);font-weight:bold}
+#alarm{padding-bottom:62px}
+</style>
+</head>
+<body>
+<header class="dark" id="start">
+<div class="wrap">
+<div class="nav">
+<a class="brand" href="#start"><span class="mark"></span>Last Tic</a>
+<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#methods">Methods</a></nav>
+</div>
+<div class="hero">
+<div>
+<span class="mono hero-label">ViZDoom &nbsp;/&nbsp; Take Cover</span>
+<h1 aria-label="Doomed?">
+<svg viewBox="0 0 553 104" aria-hidden="true">
+<defs>
+<path id="D" d="M0 0H53L71 18V86L53 104H0ZM24 21V83H41L47 77V27L41 21Z"/>
+<path id="O" d="M15 0H56L71 15V89L56 104H15L0 89V15ZM24 26V78L29 83H42L47 78V26L42 21H29Z"/>
+</defs>
+<g fill="currentColor" fill-rule="evenodd">
+<use href="#D"/><use href="#O" x="78"/><use href="#O" x="156"/>
+<path d="M234 104V0H261L279 46L297 0H324V104H301V47L286 85H272L257 47V104Z"/>
+<path d="M332 0H395V21H356V41H388V62H356V83H395V104H332Z"/>
+<use href="#D" x="402"/>
+<path fill="#ff583a" d="M482 35V14L496 0H538L552 14V46L527 66V75H504V56L529 36V25L524 20H510L505 25V35ZM504 83H527V104H504Z"/>
+</g>
+</svg>
+</h1>
+<p class="dek">Could a world model tell you which way to dodge?</p>
+<p class="sub">I stood still until I died. Then I replayed the same fight and moved left. Ten tics early, I lived. Nine, I died. Eight, I lived again.</p>
+<a class="mono jump" href="#results">See how the models did ↓</a>
+</div>
+<div class="cabinet">
+<div class="flex mono"><span>Pilot &nbsp; / &nbsp; Seed 122</span><span class="source">Idle death · Tic 127</span></div>
+<div class="screen" id="screen">
+<svg viewBox="0 0 430 158" aria-hidden="true">
+<g stroke="currentColor" fill="none" opacity=".42">
+<circle cx="215" cy="80" r="69" stroke-dasharray="2 5"/>
+<circle cx="215" cy="80" r="94" stroke-dasharray="1 5"/>
+<path d="M12 80H137M293 80H418M24 18H40M24 18V34M406 18H390M406 18V34M24 142H40M24 142V126M406 142H390M406 142V126"/>
+<path d="M53 70V90M70 74V86M87 74V86M104 74V86M377 70V90M360 74V86M343 74V86M326 74V86"/>
+</g>
+<g id="icon" transform="translate(155 20) scale(6)" fill="currentColor" shape-rendering="crispEdges">
+<path id="skull" fill-rule="evenodd" d="M6 1H14V2H16V3H18V5H19V7H20V12H19V14H17V15H15V19H13V16H12V19H11V16H9V19H8V16H7V19H5V15H3V14H1V12H0V7H1V5H2V3H4V2H6ZM3 8V12H7V11H8V9H6V8ZM17 8H14V9H12V11H13V12H17ZM9 12V13H8V14H12V13H11V12Z"/>
+<path id="heart" display="none" fill-rule="evenodd" d="M2 3H4V2H8V3H9V4H11V3H12V2H16V3H18V5H19V10H18V11H17V12H16V13H15V14H14V15H13V16H12V17H11V18H9V17H8V16H7V15H6V14H5V13H4V12H3V11H2V10H1V5H2ZM4 5V8H5V6H7V5Z"/>
+</g>
+</svg>
+<output id="outcome" aria-live="polite"></output>
+</div>
+<div id="timing">
+<div class="flex mono"><span>Hold left</span><span>Before idle death</span></div>
+<div class="toggles" role="group" aria-label="Start moving left this many tics before death"><button data-tic="10">10 tics</button><button data-tic="9">9 tics</button><button data-tic="8">8 tics</button></div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main>
+<section class="wrap" id="results">
+<div class="intro">
+<div>
+<div class="section-tag"><span>01</span>The experiment</div>
+<h2>Seven tics to live.</h2>
+<p class="research">I trained a world model to imagine the next moment in Doom. Then I tried to beat it with a linear regression and one screenshot.</p>
+</div>
+<div>
+<p>One tic lasts about 29 milliseconds. In the <a href="index.html">first 256 fights</a>, the median last chance to dodge came seven tics before death. So I gave every model exactly that much warning.</p>
+<p>At that instant, pick left or right. I replayed both moves in the engine and held each until the player died or made it one second past the original death. The test measures direction. The model gets the timing for free.</p>
+</div>
+</div>
+<div class="flex bar-head">
+<div><h3>Which way would you go?</h3><p id="population"></p></div>
+<div class="toggles" role="group" aria-label="Player's movement before the decision">
+<button data-policy="idle">Standing still</button><button data-policy="moving">Moving</button>
+</div>
+</div>
+<div id="chart" class="bars" aria-live="polite"></div>
+<p class="note">The first two models choose a direction directly. The others first predict a future image or a compact description of it. Each bar shows how often the model picked the winning side when exactly one move worked. A tied score earns half a point. The dashed line marks 50%. The whiskers show 95% bootstrap intervals.</p>
+<p id="finding" class="finding"></p>
+<p id="comparison" class="note"></p>
+</section>
+<section class="dark" id="cases">
+<div class="wrap">
+<div class="section-tag"><span>02</span>Held-out fights</div>
+<div class="flex">
+<h2>Find a mistake.</h2>
+<div class="toggles" role="group" aria-label="Movement in the case browser">
+<button data-policy="idle">Standing still</button><button data-policy="moving">Moving</button>
+</div>
+</div>
+<p>Every square is one fight. Pick a model to see where it went wrong. Select a square to check all six choices against the engine.</p>
+<div class="console">
+<div>
+<div class="flex console-label">
+<label class="mono" for="model">Show choices for</label>
+<select id="model" class="filter"></select>
+</div>
+<div id="grid" class="diagram" role="group" aria-label="Select a fight. Use arrow keys to navigate."></div>
+<div class="key">
+<span><i class="win"></i>✓ Right call</span><span><i class="loss"></i>× Wrong</span>
+<span><i class="tie"></i>= Tie</span><span><i class="same"></i>Same outcome</span>
+</div>
+<p id="totals" class="note"></p>
+</div>
+<div>
+<div class="pager">
+<button id="back" aria-label="Previous fight">←</button>
+<select id="seed" aria-label="Fight seed"></select>
+<button id="next" aria-label="Next fight">→</button>
+</div>
+<div aria-live="polite">
+<div id="actual" class="engine"></div>
+<div id="votes"></div>
+<p id="verdict" class="note"></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="wrap" id="methods">
+<div class="intro">
+<div>
+<div class="section-tag"><span>03</span>Inside the predictor</div>
+<h2>What changed when I moved?</h2>
+</div>
+<div>
+<p>A Joint Embedding Predictive Architecture (JEPA) turns an image into a short list of numbers. From three recent frames and a move, it predicts the numbers for a frame four tics ahead. A separate, supervised model uses that prediction to score survival.</p>
+<p>Subtract the prediction for left from the prediction for right. That difference is what the model thinks the move will change. Could we match it to the right fight?</p>
+</div>
+</div>
+<div class="flex bar-head">
+<div><h3>Match the move to the fight</h3><p id="sample"></p></div>
+<div class="toggles" role="group" aria-label="Movement in the matching test">
+<button data-policy="idle">Standing still</button><button data-policy="moving">Moving</button>
+</div>
+</div>
+<div id="match" class="bars" aria-live="polite"></div>
+<p class="note">Take two fights. Match each predicted difference to its actual difference, then swap them. The closer pairing wins. Scores above 50% favor the true pairing. This test measures how specific a prediction is to a scene.</p>
+<p class="finding" id="meaning"></p>
+<details>
+<summary>How the tests work</summary>
+<div class="method">
+<p><b>Forks.</b> Each seed fixes an initial run of ViZDoom’s Take Cover scenario. The player either stands still or changes direction every 12 tics. The engine replays the prefix before each branch. Different moves can change later random draws.</p>
+<p><b>Training.</b> All 1,024 training episodes start from rest. The visual models fit the 1,023 complete pairs with both players alive four tics after the fork. A separate ridge regression learns to score actual survival on all 1,024 episodes using frozen predictions.</p>
+<p><b>Inputs.</b> The engine renders a 160 × 120 image. The models get 40 × 30 RGB frames. The single-frame baseline compares the two halves of the last frame. Direct history uses three observations spaced two tics apart. Both learn a direction directly from outcomes.</p>
+<p><b>Future prediction.</b> The pixel model predicts the future image. The JEPA variants predict 32 features. Blind JEPA gets no direction and must tie. Action JEPA sees the move. Paired JEPA adds a penalty for getting the right-minus-left difference wrong. This gives the difference extra weight using the same observations.</p>
+<p><b>Test.</b> Both policies use the same 256 new seeds. Each has its own original death time. The fights and the subset with exactly one escape can change when the player moves. A drop in accuracy alone cannot tell us why.</p>
+<p><b>Uncertainty.</b> The neural models average scores from three fits before choosing a move. The 95% intervals resample whole test seeds 4,096 times, conditional on the fitted models. For differences the models share every resampled seed. We made several comparisons without a multiple-testing adjustment. They cover sampling variation across episodes.</p>
+<p><b>Matching.</b> For every pair of complete test fights, compare the sum of squared distances under the correct and swapped assignments in each model’s prediction space. A tie counts half. Average the rates across the three fits. The pairs share fights, so they are dependent.</p>
+<p><b>Scope.</b> One map, two held directions and a known intervention time. Two idle histories matched training pixels exactly. Removing them left the ranking unchanged. No moving histories matched.</p>
+</div>
+</details>
+</section>
+<section class="wrap" id="alarm">
+<div class="intro">
+<div><div class="section-tag"><span>04</span>One intervention</div><h2>Take away the countdown.</h2></div>
+<div><p>I gave every model the same alarm. It watches one frame at a time and can interrupt the player once. When it fires, the model picks a side for one second. Then the original player takes over.</p>
+<p>The test ends at five seconds, whether the player needed saving or not. A bad intervention can cost a life. The table counts survivors in 256 fresh episodes per column, including runs where the alarm stayed silent.</p></div>
+</div>
+<table><thead><tr><th scope="col">Survivors / 256</th><th scope="col">Still</th><th scope="col">Moving</th></tr></thead>
+<tbody>__TRIALS__</tbody></table>
+<p class="note">Ties count as a coin flip. The final row takes the better of two directions with hindsight at the alarm time. All models use the same alarm trained on stationary players. <a href="docs/override.md">Read the protocol</a> or <a href="override.csv">inspect each run</a>.</p>
+<p class="finding">The one-frame rule held up. With moving players the gap to Action JEPA was four survivors, small enough to reverse on a fresh sample. Now I want to know how much of that result depends on this room.</p>
+</section>
+</main>
+<footer><div class="wrap flex"><a href="index.html">Pilot explorer ↗</a><a href="README.md">Reproduce ↗</a><a href="results.json">Results JSON ↗</a><a href="#start">Top ↑</a></div></footer>
+<script type="application/json" id="results-json">__DOOMED_RESULTS__</script>
+<script>
+const el=id=>document.getElementById(id);
+const {models,policies,pilot}=JSON.parse(el('results-json').textContent);
+const pct=n=>(100*n).toFixed(1)+'%';
+const ci=pair=>pair ? pair.map(x=>(x*100).toFixed(1)).join('–')+'%' : '—';
+const keys=Object.keys(models);
+let policy='idle', focus='paired', selected=0;
+function timing(t){
+  const offset=pilot.L[t-1], alive=offset===36;
+  el('skull').setAttribute('display',alive?'none':'inline');
+  el('heart').setAttribute('display',alive?'inline':'none');
+  el('screen').classList.toggle('good',alive);
+  el('outcome').textContent=alive?'Alive at tic '+(pilot.death+35):'Dead at tic '+(pilot.death+offset);
+  document.querySelectorAll('[data-tic]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tic===t));
+}
+function draw(id,metric){
+  const ms=policies[policy].metrics;
+  el(id).replaceChildren();
+  for(const key of keys){
+    const v=ms[key][metric], range=ms[key][metric+'_ci95'];
+    if(v==null)continue;
+    const row=document.createElement('div');
+    row.className='bar';
+    const shade=key==='paired'?'var(--danger)':key==='jepa'?'var(--teal)':'';
+    row.innerHTML='<strong></strong><div class="track" aria-hidden="true"><div class="fill"></div></div><span class="value"></span><small></small>';
+    row.firstChild.textContent=models[key];
+    const fill=row.querySelector('.fill');
+    fill.style.width=(v*100)+'%';
+    fill.style.backgroundColor=shade;
+    if(range){
+      const line=document.createElement('div');
+      line.className='interval';
+      line.style.left=(range[0]*100)+'%';
+      line.style.width=((range[1]-range[0])*100)+'%';
+      fill.after(line);
+    }
+    row.querySelector('.value').textContent=pct(v);
+    row.lastChild.textContent=metric==='retrieval'?key==='pixel'?'RGB':'32 features':ci(range);
+    el(id).append(row);
+  }
+}
+function choose(c,id){
+  const [l,r]=c.scores[id];
+  return l===r?-1:+(r>l);
+}
+function result(c,id){
+  if(c.y[0]===c.y[1])return 'same';
+  const d=choose(c,id);
+  return d<0?'tie':c.y[d]?'win':'loss';
+}
+function show(index){
+  const {cases}=policies[policy];
+  selected=(index+cases.length)%cases.length;
+  const c=cases[selected];
+  el('seed').selectedIndex=selected;
+  [...el('grid').children].forEach((b,i)=>{
+    b.setAttribute('aria-pressed',i===selected);
+    b.tabIndex=i===selected?0:-1;
+  });
+  el('actual').innerHTML=c.y.map((won,d)=>'<div><small class="mono">Engine / '+(d?'Right':'Left')+'</small><b class="'+(won?'saved':'died')+'">'+(won?'Survived':'Died')+'</b></div>').join('');
+  el('votes').innerHTML='<div class="vote mono muted"><span>Model</span><span>Choice</span><span>Outcome</span></div>';
+  for(const k of keys){
+    const d=choose(c,k);
+    const line=document.createElement('div');
+    line.className='vote';
+    const v=d===-1?(c.y[0]+c.y[1])/2:c.y[d];
+    line.innerHTML='<span></span><span class="mono"></span><span class="mono"></span>';
+    line.firstChild.textContent=models[k];
+    line.children[1].textContent=d===-1?'Tie':d?'→ Right':'← Left';
+    line.lastChild.textContent=['Died','50 / 50','Survived'][v*2];
+    line.lastChild.classList.add(['died','muted','saved'][v*2]);
+    el('votes').append(line);
+  }
+  el('verdict').textContent='Original death at tic '+c.death+'. Both moves begin after tic '+(c.death-7)+'. We check survival at tic '+(c.death+35)+'. A tie counts as a fair coin flip.';
+}
+function grid(reset){
+  const {cases,metrics}=policies[policy];
+  el('grid').replaceChildren();
+  el('seed').replaceChildren();
+  cases.forEach((c,i)=>{
+    const k=result(c,focus);
+    const b=document.createElement('button');
+    b.textContent={win:'✓',loss:'×',tie:'=',same:''}[k];
+    b.className=k;
+    b.title='Seed '+c.seed+' · '+{win:'Right call',loss:'Wrong call',tie:'Tied scores',same:'Same outcome'}[k];
+    b.setAttribute('aria-label',b.title);
+    b.onclick=()=>show(i);
+    el('grid').append(b);
+    el('seed').add(new Option('Seed '+c.seed));
+  });
+  el('totals').textContent=models[focus]+' saves '+pct(metrics[focus].survival)+' across all fights. Choosing the better of these two moves every time would save '+pct(metrics[focus].ceiling)+'.';
+  show(reset?Math.max(0,cases.findIndex(c=>result(c,focus)==='loss')):selected);
+}
+function setPolicy(p){
+  policy=p;
+  const {metrics:ms,cases}=policies[p];
+  document.querySelectorAll('[data-policy]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.policy===p));
+  el('population').textContent='One way out in '+ms.ridge.n_decisive+' of '+cases.length+' test fights.';
+  draw('chart','decisive_accuracy');
+  draw('match','retrieval');
+  el('sample').textContent=ms.jepa.n_complete+' fights with both future frames available.';
+  const acc=k=>pct(ms[k].decisive_accuracy);
+  const hits=k=>Math.round(ms[k].decisive_accuracy*ms[k].n_decisive);
+  const pp=n=>(100*n).toFixed(1).replace('-','−');
+  const span=k=>ms[k].delta_decisive_accuracy_ci95.map(pp).join(' to ');
+  el('finding').textContent=p==='idle'
+    ? 'One screenshot picked the winning move in '+hits('ridge')+' of '+ms.ridge.n_decisive+' fights. Action JEPA got '+hits('jepa')+'. I tried giving the difference between the two futures extra weight. Paired JEPA got '+hits('paired')+'.'
+    : 'The players in training always started from rest. When they were already moving, the single frame scored '+acc('ridge')+' and Action JEPA scored '+acc('jepa')+'. The gap is small enough that the ordering could reverse on fresh fights.';
+  el('comparison').textContent='Single frame minus Action JEPA was '+pp(ms.ridge.delta_decisive_accuracy)+' percentage points (paired 95% interval '+span('ridge')+'). Paired JEPA minus Action JEPA was '+pp(ms.paired.delta_decisive_accuracy)+' points ('+span('paired')+').';
+  el('meaning').textContent=p==='idle'
+    ? 'The pixel model matched '+pct(ms.pixel.retrieval)+' of the pairs. Action JEPA matched '+pct(ms.jepa.retrieval)+'. Yet Action JEPA saved '+(hits('jepa')-hits('pixel'))+' more players. Small visual details can help identify a fight without helping you survive it.'
+    : 'Action JEPA matched '+pct(ms.jepa.retrieval)+' of the moving pairs. The next test I’d run is to train on moving players and test on stationary ones. How much of the drop comes from the habits of the player who supplied the data?';
+  grid(true);
+}
+document.querySelectorAll('[data-tic]').forEach(b=>b.onclick=()=>timing(+b.dataset.tic));
+document.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{if(policy!==b.dataset.policy)setPolicy(b.dataset.policy)});
+for(const k of keys)el('model').add(new Option(models[k],k));
+el('model').value=focus;
+el('model').onchange=e=>{focus=e.target.value;grid(false)};
+el('seed').onchange=e=>show(e.target.selectedIndex);
+el('back').onclick=()=>show(selected-1);
+el('next').onclick=()=>show(selected+1);
+el('grid').onkeydown=e=>{
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-16,ArrowDown:16}[e.key];
+  if(delta){
+    e.preventDefault();show(selected+delta);
+    el('grid').children[selected].focus();
+  }
+};
+document.querySelector('a[href="#methods"]').onclick=()=>document.querySelector('details').open=true;
+timing(9);setPolicy(policy);
+</script>
+</body>
+</html>

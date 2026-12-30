@@ -31,7 +31,9 @@ $$
 
 The added term puts more weight on errors in the effect of changing direction. It still admits constant embeddings if trained without safeguards. Compare against ordinary action-conditioned training on the **same branch pairs**, monitor latent variance and keep the target encoder fixed across comparisons when possible.
 
-## Two tests for the next experiment
+## Two tests
+
+The [first comparison](experiment-01.md) now includes scene matching. The adjacent-tic test is still open.
 
 1. **Match effects to scenes.** For two held-out seeds with the same prior policy, lead and prediction horizon, compute each predicted right-minus-left latent difference $p_i$ and its target $q_i$. Score one if $(p_i-p_j)^\top(q_i-q_j)>0$, zero for a negative result and half for ties. This asks whether matching effects to their own scenes gives lower total squared error than crossing them. Every constant predicted effect scores 50%. Use pre-impact targets to avoid trivially identifying a death screen. Scene-specific visual motion can still pass this test.
 2. **Find the lost option.** From the same observed history, score four plans. Hold left or right now, or follow the original player for one tic before holding either direction. Rank scenes by the largest absolute change in predicted survival probability for either direction. Measure average precision against changes in the rescue set. Also measure realized survival from choosing an action. Compare with a direct predictor using the same history and with a timing-only control. Bootstrap entire seeds.
