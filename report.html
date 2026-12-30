@@ -187,6 +187,47 @@ footer a{color:var(--mint)}
  #measure{font-size:13px}
  #transfer .shift-controls label{max-width:100%}
 }
+#velocity-map{padding:28px 0}
+#velocity{padding-top:28px}
+#velocity .v-sub{font-size:18px;max-width:48em;margin-top:15px;color:var(--muted)}
+.v-controls{margin:26px 0}
+.v-controls select{font-size:15px;margin-left:8px;max-width:100%}
+#probes select{background:#232425;border-color:#505150}
+#probes .intro p{color:#c0c2be}
+#probes p.finding{color:var(--paper)}
+.v-axis{display:grid;grid-template-columns:120px auto;text-align:center;border-top:2px solid var(--ink);padding:17px 0 3px}
+#v-grid{display:grid;grid-template-columns:120px repeat(9,minmax(0,1fr));gap:4px;align-items:stretch}
+#v-grid .vh{font:700 16px var(--mono);display:grid;place-items:center;padding:7px 0}
+#v-grid button{font:bold clamp(13px,1.55vw,20px)/1.1 var(--mono);min-height:64px;letter-spacing:-.06em;padding:0}
+#v-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px white}
+#v-grid button:focus-visible{z-index:2}
+#v-grid button:hover{text-decoration:underline}
+.v-key{display:flex;align-items:center;gap:9px;justify-content:flex-end;font:12px var(--mono);margin:15px 0 20px}
+.v-key i{height:9px;width:min(12vw,95px);background:linear-gradient(to right,#a72c13,#e8e4d9)}
+.v-key i+i,.v-key i:nth-of-type(2){background:linear-gradient(to right,#e8e4d9,#00655c)}
+.v-missing{margin-left:18px}
+#v-detail{background:var(--ink);color:var(--paper);padding:17px 22px;font-size:17px}
+#v-detail strong{color:var(--mint);font-family:var(--mono);display:inline-block;margin-right:10px}
+#v-table table{border-collapse:collapse;width:100%;font:16px var(--mono);font-variant-numeric:tabular-nums}
+#v-table th,#v-table td{text-align:right;border-bottom:1px solid #494b4e;padding:13px 4px}
+#v-table th:first-child{text-align:left;font-family:Arial,sans-serif}
+#v-table th{font-size:14px}
+#v-table td:nth-child(3){color:var(--mint);font-weight:bold;background:#1b2925}
+@media(max-width:760px){
+ #v-grid,.v-axis{grid-template-columns:54px repeat(9,minmax(0,1fr));gap:2px}
+ .v-axis span+span{grid-column:2/11;align-self:center}
+ .v-axis{font-size:10px}
+ #v-grid button{min-height:45px;font-size:clamp(10px,2.8vw,14px)}
+ #v-grid .vh{font-size:13px}
+ #v-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 1px black,inset 0 0 0 2px white}
+ .v-key{font-size:10px;gap:5px;flex-wrap:wrap}
+ .v-missing{margin-left:4px}
+ #v-detail{padding:13px;font-size:15px}
+ #v-table th,#v-table td{font-size:clamp(10px,2.7vw,14px);padding:11px 2px}
+ .v-controls label{width:100%}
+ .v-controls select{display:block;margin:6px 0 0;width:100%}
+ .v-controls button{padding:10px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -194,7 +235,7 @@ footer a{color:var(--mint)}
 <div class="wrap">
 <div class="nav">
 <a class="brand" href="#start"><span class="mark"></span>Last Tic</a>
-<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a></nav>
+<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a><a href="#velocity">Motion</a></nav>
 </div>
 <div class="hero">
 <div>
@@ -369,12 +410,50 @@ footer a{color:var(--mint)}
 <p class="note"><a href="docs/transfer.md">Experiment notes</a> &nbsp; / &nbsp; <a href="transfer/trials.csv">All decisions</a> &nbsp; / &nbsp; <a href="transfer/summary.json">Paired intervals</a></p>
 </div>
 </section>
+<section id="velocity" class="wrap">
+<div id="velocity-map">
+<div class="section-tag"><span>06</span>Generalization &nbsp; / &nbsp; 7,200 decisions</div>
+<h2>Same spot. Different momentum.</h2>
+<p class="v-sub">I brought the player back to the center of the room at nine different velocities. Seven tics before a stationary player would take the first hit, each model picked a side.</p>
+<div class="flex v-controls">
+<label class="mono">Controller <select id="v-model" class="filter"></select></label>
+<div class="toggles" role="group" aria-label="Heatmap metric">
+<button data-vmetric="accuracy" aria-pressed="true">Correct dodge</button>
+<button data-vmetric="survival" aria-pressed="false">Survival</button>
+</div>
+</div>
+<div class="v-axis mono"><span>Shot speed ↓</span><span>Player velocity &nbsp;·&nbsp; right (−) to left (+)</span></div>
+<div id="v-grid" aria-label="Performance by shot speed and player velocity"></div>
+<div class="v-key"><span>0%</span><i></i><span>50%</span><i></i><span>100%</span><span class="v-missing">— &nbsp;No decisive forks</span></div>
+<div id="v-detail" aria-live="polite"></div>
+<p id="v-explain" class="note"></p>
+</div>
+<p class="finding">At normal shot speed, Action JEPA got all 52 decisive cases right from rest. At the two fastest player velocities combined, it got 71 of 179. In those 179 cases, keeping the player moving in the same direction always worked.</p>
+</section>
+<section class="dark" id="probes"><div class="wrap">
+<div class="intro"><div><div class="section-tag"><span>07</span>Inside the model</div>
+<h2>Could it read the motion?</h2></div>
+<div><p>I froze the network and trained a linear regression to read each physical quantity from its features. The test uses new seeds. Two projectile speeds were also held out of probe training.</p>
+<p>Each number is R², averaged across three initializations. One is perfect. Below zero means a constant equal to the test mean would have had smaller squared error.</p></div></div>
+<div class="flex v-controls">
+<label class="mono">Frozen features <select class="filter" id="v-net"></select></label>
+<div class="toggles" role="group" aria-label="Probe speed split">
+<button data-vsplit="seen" aria-pressed="false">7, 10, 16</button>
+<button data-vsplit="omitted" aria-pressed="true">Held out · 9, 13</button>
+</div></div>
+<div id="v-table"></div><p class="note" id="v-support"></p>
+<p class="note">The last column is a control using three frames from a randomly initialized encoder. Time to collision counts tics until the first damage after releasing the controls. That regression excludes cases with no damage within 20 tics.</p>
+<p class="finding">At the fastest player velocities, reversing momentum reversed the only winning move in 426 matched pairs. Action JEPA got both decisions right in just one pair.</p>
+<p style="margin-top:22px;max-width:48em">Consider seed 2304 at shot speed 10. Moving right at 4 units per tic, the player could only survive by going right. Moving left at the same speed, only left worked. Action JEPA chose left both times. Its history probe read out −4.64 and +4.74.</p>
+<p style="margin-top:16px;max-width:48em">After seeing the sweep, I tried following the direction decoded by the velocity probe. That rule got both decisions right in all 426 pairs. So did a probe on random features. The motion cue was accessible even without training the encoder. The extra labels and the rule came from outside the original controller. At player speeds of ±1, the controller won 449 of 515 decisive cases. Following the JEPA probe won 405.</p>
+<p class="note"><a href="docs/velocity.md">Protocol and limits</a> &nbsp; / &nbsp; <a href="velocity/heatmap.csv">Heatmap</a> &nbsp; / &nbsp; <a href="velocity/probes.csv">Probe results</a> &nbsp; / &nbsp; <a href="velocity/choices.csv">All forks</a></p>
+</div></section>
 </main>
 <footer><div class="wrap flex"><a href="index.html">Pilot explorer ↗</a><a href="README.md">Reproduce ↗</a><a href="results.json">Results JSON ↗</a><a href="#start">Top ↑</a></div></footer>
 <script type="application/json" id="results-json">__DOOMED_RESULTS__</script>
 <script>
 const el=id=>document.getElementById(id);
-const {models,policies,pilot}=JSON.parse(el('results-json').textContent);
+const {models,policies,pilot,motion}=JSON.parse(el('results-json').textContent);
 const pct=n=>(100*n).toFixed(1)+'%';
 const ci=pair=>pair ? pair.map(x=>(x*100).toFixed(1)).join('–')+'%' : '—';
 const keys=Object.keys(models);
@@ -546,6 +625,58 @@ document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{movement=b.d
 el('measure').onchange=drawShift;
 drawShift();
 
+const rules={...models,follow:'Follow true velocity',reverse:'Reverse true velocity',decoded:'Follow probe · JEPA',random_sign:'Follow probe · random'};
+let metric='accuracy', split='omitted', selectedCell='10,4';
+const signed=n=>n>0?'+'+n:String(n).replace('-','−');
+for(const [k,v] of Object.entries(rules))el('v-model').add(new Option(v,k));
+for(const k of ['jepa','paired','pixel','blind'])el('v-net').add(new Option(models[k],k));
+el('v-model').value='jepa';
+function drawMap(){
+ const full=metric==='survival', key=el('v-model').value;
+ const grid=el('v-grid');
+ grid.innerHTML='<span></span>'+Array.from({length:9},(_,i)=>'<span class="vh">'+signed(i-4)+'</span>').join('');
+ function mark(r){
+   selectedCell=r.speed+','+r.v;
+   for(const b of grid.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===selectedCell);
+   const n=full?r.n:r.decisive, wins=full?r.survival*r.n:r.successes;
+   const summary=n?(+wins.toFixed(1))+' / '+n+' '+(full?'survived':'correct')+' ('+pct(r[metric])+').':'Both directions worked in '+Math.round(r.n*r.ceiling)+' cases and neither worked in '+Math.round(r.n*(1-r.ceiling))+'.';
+   el('v-detail').innerHTML='<strong>Shot '+r.speed+' · Player '+signed(r.v)+'</strong> '+summary+' Left alone worked '+r.left_only+' times and right alone worked '+r.right_only+' times.';
+ }
+ for(const r of motion.cells.filter(d=>d.model===key)){
+   if(r.v===-4)grid.insertAdjacentHTML('beforeend','<span class="vh">'+r.speed+'</span>');
+   const b=document.createElement('button'),q=r[metric];
+   b.dataset.id=r.speed+','+r.v;
+   b.textContent=q==null?'—':Math.round(q*100)+'%';
+   b.setAttribute('aria-label','Shot '+r.speed+', player '+r.v+', '+(q==null?'No decisive forks':pct(q)));
+   b.title=b.getAttribute('aria-label');
+   const end=q<.5?[167,44,19]:[0,101,92], w=Math.abs(q-.5)*2;
+   const rgb=[232,228,217].map((v,i)=>Math.round(v*(1-w)+end[i]*w));
+   b.style.background=q==null?'repeating-linear-gradient(135deg,#eee 0 5px,#d6d2ca 5px 7px)':'rgb('+rgb.join(',')+')';
+   b.style.color=q!=null&&w>.68?'white':'#121315';
+   b.onclick=()=>mark(r);grid.append(b);
+ }
+ mark(motion.cells.find(r=>r.model===key && r.speed+','+r.v===selectedCell));
+ const extra=key==='decoded'||key==='random_sign'?' Exploratory rule with additional supervision.':key==='follow'||key==='reverse'?' Uses privileged engine velocity.':'';
+ el('v-explain').textContent=(full?'Each cell includes all 160 seeds. The player must survive 42 tics after the decision.':'Select a cell for exact counts. Accuracy includes only cases with one winning move. Ties score half. Units are map units per tic.')+extra;
+ document.querySelectorAll('[data-vmetric]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vmetric===metric));
+}
+function drawProbes(){
+ const kind=el('v-net').value;
+ const names={vy:'Player velocity',rel_y:'Relative lateral',rel_x:'Relative forward',relative_speed:'Relative speed',ttc:'Time to collision'};
+ let table='<table><thead><tr><th scope="col">Target · R²</th><th>Last</th><th>History</th><th>Branches</th><th>Random</th></tr></thead><tbody>';
+ for(const [k,title] of Object.entries(names)){
+   const vals=['last','history','branches','random'].map(s=>motion.probes[split][s==='random'?'random':kind][s==='random'?'history':s][k].toFixed(3).replace('-','−'));
+   table+='<tr><th scope="row">'+title+'</th>'+vals.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ }
+ el('v-table').innerHTML=table+'</tbody></table>';
+ const n=motion.counts[split];
+ el('v-support').textContent=n.all+' test histories, '+n.hits+' observed collisions. “Last” uses the final frame embedding. “History” uses all three. “Branches” uses the predicted left and right futures before image decoding.';
+ document.querySelectorAll('[data-vsplit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vsplit===split));
+}
+el('v-model').onchange=drawMap;el('v-net').onchange=drawProbes;
+document.querySelectorAll('[data-vmetric]').forEach(b=>b.onclick=()=>{metric=b.dataset.vmetric;drawMap()});
+document.querySelectorAll('[data-vsplit]').forEach(b=>b.onclick=()=>{split=b.dataset.vsplit;drawProbes()});
+drawMap();drawProbes();
 </script>
 </body>
 </html>

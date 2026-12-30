@@ -45,7 +45,7 @@ def rate(a):
     return float(a.mean()) if a.size else None
 
 
-def stats(rows):
+def stats(rows, rules=RULES):
     expected = [(s, p, v) for s in DECISIONS for p in SPEEDS for v in VELOCITIES]
     if [(int(r["seed"]), int(r["speed"]), int(r["v"])) for r in rows] != expected:
         raise ValueError("Missing or misaligned fork")
@@ -69,7 +69,7 @@ def stats(rows):
             where=counts > 0,
         )
 
-    for model in RULES:
+    for model in rules:
         choices = np.array([{"L": 1, "R": -1, "=": 0}[r[model]] for r in rows]).reshape(
             shape
         )

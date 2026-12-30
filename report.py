@@ -9,6 +9,36 @@ from analyze import read
 ROOT = Path(__file__).resolve().parent
 
 
+def motion_data():
+    def read_table(name):
+        with (ROOT / "velocity" / (name + ".csv")).open() as f:
+            return list(csv.DictReader(f))
+
+    cells = []
+    for r in read_table("heatmap") + read_table("decoded_heatmap"):
+        cells.append(
+            {
+                key: (v if key == "model" else float(v) if v else None)
+                for key, v in r.items()
+            }
+        )
+    probes = {}
+    for r in read_table("probes"):
+        if r["kind"] not in ("pixel", "blind", "jepa", "paired", "random"):
+            continue
+        layer = (
+            probes.setdefault(r["test"], {})
+            .setdefault(r["kind"], {})
+            .setdefault(r["stage"], {})
+        )
+        layer[r["target"]] = layer.get(r["target"], 0) + float(r["r2"]) / 3
+    return {
+        "cells": cells,
+        "probes": probes,
+        "counts": json.loads((ROOT / "velocity/support.json").read_text()),
+    }
+
+
 def render(data, pilot):
     """Limit the embedded data to the fields displayed by the article."""
     with (ROOT / "override.csv").open() as handle:
@@ -31,6 +61,7 @@ def render(data, pilot):
             counts.append(f"<td>{count:g}</td>")
         rows.append(f"<tr><th scope='row'>{title}</th>{''.join(counts)}</tr>")
     report = {"models": data["models"], "policies": {}, "pilot": pilot}
+    report["motion"] = motion_data()
     report["shifts"] = json.loads((ROOT / "transfer/summary.json").read_text())
     for name in ("idle", "moving"):
         policy = data["policies"][name]
