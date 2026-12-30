@@ -31,6 +31,7 @@ def render(data, pilot):
             counts.append(f"<td>{count:g}</td>")
         rows.append(f"<tr><th scope='row'>{title}</th>{''.join(counts)}</tr>")
     report = {"models": data["models"], "policies": {}, "pilot": pilot}
+    report["shifts"] = json.loads((ROOT / "transfer/summary.json").read_text())
     for name in ("idle", "moving"):
         policy = data["policies"][name]
         cases = [

@@ -4,13 +4,14 @@ import os
 
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 import csv
+import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import torch
 
-from dataset import TRAIN, example
+from dataset import example
 from frozen import load, scores
 from override import END, play
 from rooms import CONDITIONS, arena, check_rooms
@@ -22,8 +23,7 @@ POLICIES = ["idle", "moving"]
 def run_cell(name):
     values = load()
     alarm = (values["center"], values["alarm"])
-    with np.load("forks.npz") as f:
-        known = {a.tobytes() for a in f["context"][: len(TRAIN)]}
+    known = set(Path("transfer/train_histories.txt").read_text().splitlines())
     torch.set_num_threads(1)
     rows = []
     views = []
@@ -57,16 +57,22 @@ def run_cell(name):
                             "base": base if task == "alarm" else 0,
                             "left": y[0],
                             "right": y[1],
-                            "overlap": int(frames.tobytes() in known)
+                            "overlap": int(
+                                hashlib.sha256(frames.tobytes()).hexdigest() in known
+                            )
                             if frames is not None
                             else None,
                         }
                     )
                     views.append(
-                        frames if frames is not None else np.zeros_like(context)
+                        frames.reshape(3, 3600)
+                        if frames is not None
+                        else np.zeros((3, 3600), dtype=np.uint16)
                     )
             print(name, policy, "collected", flush=True)
-    x = torch.tensor(np.stack(views).astype("float32")) / 4080 - values["mean"]
+    x = torch.tensor(np.stack(views).astype("float32")) / 4080 - torch.from_numpy(
+        values["mean"]
+    )
     for key, pred in scores(values, x).items():
         if not np.isfinite(pred).all():
             raise ValueError(f"Nonfinite {key} scores")

@@ -167,6 +167,26 @@ footer a{color:var(--mint)}
 #alarm th:first-child{text-align:left}
 #alarm tr:nth-child(2) td{color:var(--teal);font-weight:bold}
 #alarm{padding-bottom:62px}
+#transfer .intro p{color:#c0c2be}
+.shift-controls{margin:32px 0 18px}
+#measure{display:block;margin-top:4px;background:#202224;color:var(--paper);font-size:14px}
+#transfer-table table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#transfer-table th,#transfer-table td{padding:10px 4px;text-align:center;border-bottom:1px solid #41434a}
+#transfer-table thead th{font:700 14px var(--mono);color:#c0c2be;vertical-align:bottom}
+#transfer-table th:first-child{text-align:left;width:26%}
+#transfer-table td{font:700 20px var(--mono)}
+#transfer-table svg{display:block;max-width:180px;width:100%;margin:0 auto 6px}
+#transfer-table tr.main-model{color:var(--mint)}
+#transfer-table tbody tr:last-child{color:#bdbfb9}
+#transfer-table tbody tr:last-child td{font-size:16px}
+#transfer #transfer-takeaway{color:var(--paper)}
+@media(max-width:650px){
+ #transfer-table th,#transfer-table td,#transfer-table thead th,#transfer-table tbody tr:last-child td{font-size:clamp(11px,3.2vw,15px);padding:10px 0}
+ #transfer-table td{letter-spacing:-.06em}
+ #transfer-table th:first-child{width:25%;padding-right:3px}
+ #measure{font-size:13px}
+ #transfer .shift-controls label{max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -174,7 +194,7 @@ footer a{color:var(--mint)}
 <div class="wrap">
 <div class="nav">
 <a class="brand" href="#start"><span class="mark"></span>Last Tic</a>
-<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#methods">Methods</a></nav>
+<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a></nav>
 </div>
 <div class="hero">
 <div>
@@ -330,6 +350,25 @@ footer a{color:var(--mint)}
 <p class="note">Ties count as a coin flip. The final row takes the better of two directions with hindsight at the alarm time. All models use the same alarm trained on stationary players. <a href="docs/override.md">Read the protocol</a> or <a href="override.csv">inspect each run</a>.</p>
 <p class="finding">The one-frame rule held up. With moving players the gap to Action JEPA was four survivors, small enough to reverse on a fresh sample. Now I want to know how much of that result depends on this room.</p>
 </section>
+<section id="transfer" class="dark">
+<div class="wrap">
+<div class="intro"><div>
+<div class="section-tag"><span>05</span>Frozen models</div>
+<h2>Move the walls.<br>Speed up the shots.</h2>
+</div><div>
+<p>Same players, same models, 256 new seeds. First I narrowed the back of the room. Then I restored it and made shots 30% faster. Finally I changed both.</p>
+<p>The plan views show the player at the bottom and three initial launch positions at the top. Arrow length shows how far a shot travels in the same time.</p>
+</div></div>
+<div class="flex shift-controls">
+<div class="toggles" role="group" aria-label="Player movement in transfer test"><button data-shift="idle">Standing still</button><button data-shift="moving">Moving</button></div>
+<label class="mono">Measure <select id="measure" class="filter"><option value="alarm">Survivors at 5 seconds</option><option value="warning">Correct with 7 tics’ warning</option></select></label>
+</div>
+<div id="transfer-table" aria-live="polite"></div>
+<p class="note" id="transfer-key"></p>
+<p class="finding" id="transfer-takeaway"></p>
+<p class="note"><a href="docs/transfer.md">Experiment notes</a> &nbsp; / &nbsp; <a href="transfer/trials.csv">All decisions</a> &nbsp; / &nbsp; <a href="transfer/summary.json">Paired intervals</a></p>
+</div>
+</section>
 </main>
 <footer><div class="wrap flex"><a href="index.html">Pilot explorer ↗</a><a href="README.md">Reproduce ↗</a><a href="results.json">Results JSON ↗</a><a href="#start">Top ↑</a></div></footer>
 <script type="application/json" id="results-json">__DOOMED_RESULTS__</script>
@@ -462,8 +501,51 @@ el('grid').onkeydown=e=>{
     el('grid').children[selected].focus();
   }
 };
-document.querySelector('a[href="#methods"]').onclick=()=>document.querySelector('details').open=true;
+
 timing(9);setPolicy(policy);
+const shiftNotes={
+ alarm:{
+  moving:'With faster shots, the alarm sounded 236 times. In 94 fights exactly one direction worked. The single frame and Action JEPA each picked it 47 times. Both still beat doing nothing because sometimes either dodge saved the player.',
+  idle:'With faster shots the best possible direction at the alarm saved just 137 players, down from 250. Action JEPA got 133. Almost all of the lost lives were beyond the reach of a better left-or-right choice at that moment.'
+ },
+ warning:{
+  moving:'With the alarm removed, Action JEPA chose correctly in 154 of 201 decisive fights in either room at normal speed. Faster shots in the original room brought that to 111 of 195.',
+  idle:'Standing still with faster shots, Action JEPA got 146 of 151 decisions right. Compare that with 133 survivors when the alarm decided when to move. Those tests also differ in how long the player moves and when survival is measured.'
+ }
+};
+const shifts=JSON.parse(el('results-json').textContent).shifts;
+let movement='moving';
+const conditions=['original','taper','fast','both'];
+function plan(k){
+ const narrow=['taper','both'].includes(k), speed=['fast','both'].includes(k)?1.3:1;
+ const bottom=narrow?'152,160 88,160':'216,160 24,160';
+ const arrows=[29,93.5,187].map(x=>{
+   const dx=(120-x)/2*speed,dy=60*speed;
+   return '<g transform="translate('+x+' 40)"><circle r="4" fill="#ff583a"/><path d="M0 0l'+dx+' '+dy+'" stroke="#ff583a" stroke-width="3"/><path d="M-5 -9 L0 3 L5 -9Z" fill="#ff583a" transform="translate('+dx+' '+dy+') rotate('+(-Math.atan2(dx,dy)*180/Math.PI)+')"/></g>';
+ }).join('');
+ return '<svg viewBox="0 0 240 174" aria-hidden="true"><polygon points="24,16 216,16 216,48 '+bottom+' 24,48" stroke="#bdbfb9" fill="#252628" stroke-width="3"/>'+arrows+'<circle cx="120" cy="152" r="5" fill="#95e5bb"/></svg>';
+}
+function drawShift(){
+ const task=el('measure').value, live=task==='alarm', cells=shifts[task][movement];
+ const headings=['Original','Taper','Fast','Both'];
+ const labels=live?{base:'No help',...models,best:'Best at alarm'}:models;
+ let table='<table><thead><tr><th scope="col">'+(live?'Alive / 256':'Correct')+'</th>'+conditions.map((k,i)=>'<th scope="col">'+plan(k)+headings[i]+'</th>').join('')+'</tr></thead><tbody>';
+ for(const [k,label] of Object.entries(labels)){
+   table+='<tr class="'+(['ridge','jepa'].includes(k)?'main-model':'')+'"><th scope="row">'+label+'</th>'+conditions.map(c=>{
+    const m=cells[c].models[k];
+    return '<td>'+(live?m.survivors:m.accuracy===null?'—':pct(m.accuracy))+'</td>';
+   }).join('')+'</tr>';
+ }
+ table+='<tr><th scope="row">'+(live?'Alarms':'One way out')+'</th>'+conditions.map(k=>'<td>'+cells[k][live?'triggers':'decisive']+'</td>').join('')+'</tr>';
+ el('transfer-table').innerHTML=table+'</tbody></table>';
+ el('transfer-key').textContent=live?'Survivors out of 256, including silent alarms. “Best at alarm” chooses the better direction after seeing both outcomes. A tie gets the average.':'Accuracy among cases with exactly one escape. The last row gives each denominator. The player gets seven tics of warning before the original death in that condition. The test ends 35 tics after that death.';
+ el('transfer-takeaway').textContent=shiftNotes[task][movement];
+ document.querySelectorAll('[data-shift]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shift===movement));
+}
+document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{movement=b.dataset.shift;drawShift()});
+el('measure').onchange=drawShift;
+drawShift();
+
 </script>
 </body>
 </html>

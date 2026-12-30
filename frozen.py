@@ -16,7 +16,7 @@ from override import play, train_alarm
 from rooms import arena
 from score import ridge
 
-SNAPSHOT = Path("weights/transfer.npz")
+SNAPSHOT = Path("transfer/frozen.npz")
 MANIFEST = Path("transfer/parameters.json")
 
 
@@ -137,4 +137,9 @@ if __name__ == "__main__":
     if MANIFEST.exists() and hashes != json.loads(MANIFEST.read_text()):
         raise ValueError("Original parameter fingerprints changed")
     MANIFEST.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n")
+    with np.load("forks.npz") as f:
+        digests = [
+            hashlib.sha256(x.tobytes()).hexdigest() for x in f["context"][: data["n"]]
+        ]
+    Path("transfer/train_histories.txt").write_text("\n".join(digests) + "\n")
     np.savez_compressed(SNAPSHOT, **values)
