@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOOMED — Can you outdodge a world model?</title>
+<meta name="description" content="Play eight split-second decisions against Action JEPA, replay both outcomes, then take on the foundry in Arcade.">
+<style>
+@font-face{font-family:Display;src:url('barlow-condensed-latin-800-normal.woff2');font-weight:800}
+@font-face{font-family:Mono;src:url('ibm-plex-mono-latin-600-normal.woff2');font-weight:600}
+/* FONT_LICENSES */
+/* STYLE */
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 185 36" role="img" aria-label="Doomed">
+<g fill="currentColor" transform="translate(6 2) skewX(-10)" fill-rule="evenodd">
+<path id="d" d="M0 0H21L27 6V26L21 32H0ZM10 8V24H16L17 23V9L16 8Z"/>
+<path id="o" d="M30 5L35 0H52L57 5V27L52 32H35L30 27ZM40 8V24H47V8Z"/>
+<use href="#o" x="30"/>
+<path d="M90 32V0H101L108 13L115 0H126V32H116V15L108 29L100 15V32ZM129 0H151V8H139V12H150V20H139V24H151V32H129Z"/>
+<use href="#d" x="154" fill="#ff5a30"/>
+</g></svg></h1>
+<nav aria-label="Game mode">
+<button id="duel" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="m3 2 3 1 10 11-2 2L3 5Zm8 14 5-5m-2 3 4 4M3 18l5-5m-4-2 5 5m4-8 4-4v-2h-2l-4 4"/></svg>Vs JEPA</button>
+<button id="arcade" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M5 5h10q2 0 3 5l1 5q-1 4-6-2H7q-5 6-6 2l1-5q1-5 3-5Zm1 2v5M3.5 9.5h5M13 10h1m1-2h1"/></svg>Arcade</button>
+</nav>
+<div class="tools">
+<button id="sound" aria-label="Sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="muteIcon" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 2v1"/></svg><span>How to play</span></button>
+</div>
+</header>
+<section id="machine" aria-label="Game">
+<div id="scene">
+<canvas width="512" height="256" aria-label="First-person view of a flying sentry firing across a lava bridge"></canvas>
+<div class="scrim"></div>
+<div class="hud top">
+<div id="round"></div>
+<div id="scores"></div>
+</div>
+<div id="reticle" aria-hidden="true"></div>
+<div class="hud bottom">
+<div id="velocity"></div>
+<div id="speed"></div>
+</div>
+<div id="overlay" hidden></div>
+</div>
+<div id="console" aria-live="polite"></div>
+</section>
+<footer>
+<div id="info"></div>
+<button id="reset" title="Restart (R)"><svg viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg>Restart</button>
+<a href="https://github.com/mcrimi/doomed" target="_blank" rel="noopener">GitHub ↗</a>
+</footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+<button id="close" aria-label="Close">×</button>
+<div class="small">DOOMED &nbsp; / &nbsp; FIELD GUIDE</div>
+<h2 id="guideTitle">How to play</h2>
+<h3>Vs JEPA</h3>
+<p>One shot, two directions. Time freezes seven engine ticks (200 ms) before a stationary player takes damage. Choose <b>A / ←</b> or <b>D / →</b>. You have as long as you want. Watch your momentum. At full speed it’s hard to turn around.</p>
+<p>Each of eight rounds has one surviving direction. Both outcomes were recorded in ViZDoom after holding the move for 42 ticks. Compare your decision with Action JEPA, a model trained to predict future visual features from stationary starts. Replay either move or select a drift column to try your original move at another speed. Safe shows the surviving direction, ↔ for both or × for neither. The bottom row shows JEPA’s pick. Replays never change your score. Press <b>Enter</b> for the next round.</p>
+<h3>Arcade</h3>
+<p>Strafe to line up the sentry with the sight. Hold <b>Space</b> or <b>Fire</b> to shoot. Dodge incoming fire even after destroying the sentry. Survive as many waves as you can with three lives. <b>P</b> pauses, <b>M</b> toggles sound and <b>R</b> restarts.</p>
+<h3>About the data</h3>
+<p>The duel uses the original model choices and survival labels from Experiment 04. You see an illustrated reconstruction with extra movement information. JEPA saw three video frames. The score is for fun. Arcade uses separate, live browser physics.</p>
+<a href="https://github.com/mcrimi/doomed/blob/main/docs/velocity.md" target="_blank" rel="noopener">Read the research ↗</a>
+</dialog>
+</main>
+<script>
+"use strict";
+const archive = /* ARCHIVE */;
+/* art */
+/* game */
+</script>
+</body>
+</html>

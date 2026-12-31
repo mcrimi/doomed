@@ -1,6 +1,14 @@
 # DOOMED
 
-**Can a world model tell you which way to dodge?**
+**Can you outdodge a world model?**
+
+[Download the game](https://github.com/mcrimi/doomed/raw/refs/heads/main/play.html) · [How to play](play/README.md) · [The research](docs/velocity.md#what-happened)
+
+Open **play.html** in your browser. Choose left or right in eight recorded ViZDoom situations. After each dodge, flip your starting momentum and watch what happens to the safe move and the model’s choice. Switch to **Arcade** to strafe and shoot in real time. Both modes run offline with original pixel art.
+
+[![The playable DOOMED arena with an incoming shot and controls for dodging left or right](docs/play.png)](https://github.com/mcrimi/doomed/raw/refs/heads/main/play.html)
+
+## Can a world model tell you which way to dodge?
 
 I gave a player in ViZDoom one chance to move. Then I replayed the fight from the same seed and tried the other direction.
 
