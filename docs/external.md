@@ -31,3 +31,9 @@ For I, J and R estimate verdict error over 20,000 independent panels per design 
 **The joint replication fails the data requirement.** The official XNLI 1.0 test release disagrees on pair IDs 4219 and 4220. For 4219 Russian says contradiction and the other 14 languages say neutral. For 4220 Russian says neutral and the others say contradiction. Both JSONL and TSV agree on this discrepancy. No cause is assumed. All expected IDs exist. MNIST-C passed the full identity and label-order checks.
 
 All three reviewers separately authorized scoring the full, unmodified XNLI release **as exploratory only** within the same cap. Preserve every row and every official language-specific label, with no repair or alternate dataset. Classifier, translation and label differences all enter that diagnostic. The original two-task decision remains failed regardless of results. MNIST-C alone is confirmatory. No changes to model, analysis, threshold or stopping rules.
+
+## Implementation correction
+
+After seeing the initial scores, I investigated a pooled Ridge accuracy of 3.29%. The Keras labels are unsigned bytes. In this environment scikit-learn 1.8.0's RidgeClassifier uses LabelBinarizer with a negative target of −1, which wrapped to 255. This reversed the intended target ordering. The [initial digit results](../external/invalid/) are invalid, including the apparently favorable reduction in mean RMSE from 12.597 to 0.242 points.
+
+Before refitting, all three reviewers approved just one correction within the original budget. Convert the training labels for Ridge to signed int64, verify the binary targets are −1 and +1, then refit Ridge and recompute the affected digit analysis with the same seeds. Preserve the original neural network predictions and all XNLI outputs. No threshold, model selection or other protocol changes. The joint test remains failed.
