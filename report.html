@@ -265,6 +265,54 @@ footer a{color:var(--mint)}
  .nav{height:auto;min-height:68px;gap:10px;padding:12px 0}
 }
 @media(max-width:380px){nav{gap:7px}nav a{letter-spacing:0}}
+#plans .intro{margin-bottom:20px}
+#plans .intro p{color:#c0c2be}
+#plan-table table{border-collapse:collapse;width:100%;font:16px var(--mono)}
+#plan-table td,#plan-table th{padding:12px 0;border-bottom:1px solid #46484a;text-align:right}
+#plan-table th:first-child{text-align:left;font:700 16px Arial,sans-serif}
+#plan-table tbody tr:first-child{color:var(--mint)}
+#reversals{padding-top:25px}
+#grid-chart{padding:26px 0 16px}
+.g-options{padding:22px 0;border-bottom:2px solid var(--ink);gap:14px}
+.g-options select{margin-left:6px;min-height:41px}
+.g-layout{display:grid;grid-template-columns:1.54fr 1fr;gap:5%;margin:25px 0}
+.g-axis{display:grid;grid-template-columns:1fr 8fr;text-align:center;color:var(--muted)}
+#turn-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:9px 0}
+#turn-grid>span,#turn-grid button{display:grid;place-items:center;font:700 17px var(--mono);letter-spacing:-.03em;min-height:43px;padding:0}
+#turn-grid>span{font-size:14px;min-height:22px}
+#turn-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--paper)}
+#turn-grid button:hover{text-decoration:underline}
+.g-key{display:flex;align-items:center;justify-content:center;gap:9px;font-size:11px;margin:18px 0}
+.g-key i{height:8px;width:25%;background:linear-gradient(to right,#ad3218,#e4e0d6)}
+.g-key i:nth-of-type(2){background:linear-gradient(to right,#e4e0d6,#007565)}
+.g-side{display:flex;flex-direction:column;gap:14px;align-self:center}
+.g-total,.g-example{padding:24px}
+.g-total{background:var(--ink);color:var(--paper)}
+.g-total b{font-size:clamp(42px,4vw,60px);line-height:1;letter-spacing:-.055em;display:block;margin:12px 0}
+.g-total .mono{color:#c9ccc7}
+.g-total p,.g-example p{font-size:16px;margin:10px 0 0}
+.g-example{border:1px solid #aaa89f}
+.g-path{display:flex;gap:3px;margin:14px 0}
+.g-path span{flex:1;background:var(--ink);font:700 16px var(--mono);color:var(--paper);text-align:center;padding:8px 0}
+.g-path span.back{background:#c6c9bf;color:var(--ink)}
+@media(max-width:950px){
+ .g-layout{gap:3%;grid-template-columns:1.25fr 1fr}
+ .g-options label{display:flex;flex-direction:column;gap:4px}
+ .g-options select{margin:0}
+ .g-total,.g-example{padding:16px}
+ #turn-grid button{font-size:14px}
+}
+@media(max-width:760px){
+ #plan-table table,#plan-table th:first-child{font-size:clamp(11px,3vw,15px)}
+ #plan-table th:first-child{max-width:25vw}
+ .g-layout{display:block}
+ .g-options label,.g-options .toggles{width:100%}
+ .g-options button{flex:1}
+ #turn-grid{gap:2px}
+ #turn-grid button{font-size:clamp(11px,3.1vw,15px);min-height:34px}
+ .g-axis{font-size:10px}
+ nav{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -272,7 +320,7 @@ footer a{color:var(--mint)}
 <div class="wrap">
 <div class="nav">
 <a class="brand" href="#start"><span class="mark"></span>Last Tic</a>
-<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a><a href="#velocity">Motion</a><a href="#decision">Decision</a></nav>
+<nav><a href="#results">Scores</a><a href="#cases">Cases</a><a href="#transfer">Transfer</a><a href="#velocity">Motion</a><a href="#decision">Decision</a><a href="#plans">Plans</a></nav>
 </div>
 <div class="hero">
 <div>
@@ -504,12 +552,45 @@ footer a{color:var(--mint)}
 <p class="d-lede">The transition has a problem too. When momentum reversed, the predicted change in the left–right difference usually pointed against the change in the actual encoded frames. The mean cosine was −0.67. A probe can decode motion even when the forecast gets its effect wrong.</p>
 <p class="note"><a href="docs/decision.md">Protocol and interpretation</a> &nbsp; / &nbsp; <a href="decision/results.csv">Paired intervals</a> &nbsp; / &nbsp; <a href="decision/margins.csv">Every score gap</a> &nbsp; / &nbsp; <a href="decision/alignment.csv">Alignment</a></p>
 </section>
+<section id="plans" class="dark"><div class="wrap">
+<div class="section-tag"><span>09</span>Experiments 06–08 &nbsp; / &nbsp; Unseen plans</div>
+<h2>Is predicting the future worth it?</h2>
+<div class="intro" style="margin-top:25px"><p>The player can start left or right. The plan says when to turn around. During training the player turned at most once. The main test required two turns.</p><p>I gave each network the same scenes, commands and outcomes. One learned to choose directly. Others had an extra job during training, predicting two future images or their embeddings. I repeated the comparison in a second world where the player catches a bouncing ball.</p></div>
+<div id="plan-table"></div>
+<p class="note">Four unseen two-turn schedules. Accuracy counts only decisions where one plan succeeds. The shuffled control predicts a different scene’s future for the same moves. Scores are averaged over three fits.</p>
+<p class="finding">In Doom, waiting one tic changed the available escapes in 109 of 800 scenes. It never switched the only escape directly from left to right. The clearest result came from Catch, where the extra prediction loss cost 19.6 percentage points.</p>
+<p class="note"><a href="docs/plans.md">Methods, controls and intervals</a> &nbsp; / &nbsp; <a href="plans/doom_scores.csv">Doom scores</a> &nbsp; / &nbsp; <a href="plans/catch_scores.csv">Catch scores</a></p>
+</div></section>
+<section id="reversals" class="wrap">
+<div id="grid-chart">
+<div class="section-tag"><span>10</span>Experiment 09 &nbsp; / &nbsp; 36 schedules × 800 scenes per task</div>
+<h2>Two turns. Every possible timing.</h2>
+<p class="d-lede">Choose when to reverse twice in the first ten tics. Each square shows how much an extra training loss changed accuracy against the same policy trained directly on outcomes.</p>
+<div class="flex g-options">
+<div class="toggles" role="group" aria-label="Task"><button data-world="doom">Doom</button><button data-world="catch">Catch</button></div>
+<label class="mono">Training turns <select id="g-scope" class="filter"><option value="expanded">All timings</option><option value="original">Odd timings only</option></select></label>
+<label class="mono">Extra loss <select class="filter" id="g-method"><option value="jepa">JEPA-style</option><option value="projection">Separate projection</option><option value="light">One tenth weight</option><option value="norm">Zero target</option><option value="shuffle">Shuffled future</option></select></label>
+</div>
+<div class="g-layout">
+<div><div class="mono g-axis"><span>First ↓</span><span>Second turn after tic →</span></div>
+<div id="turn-grid" aria-label="Change in accuracy by turn timing"></div>
+<div class="g-key mono"><span>−20 pp</span><i></i><span>0</span><i></i><span>+20 pp</span></div></div>
+<div class="g-side">
+<div class="g-total" aria-live="polite"></div>
+<div class="g-example" aria-live="polite"></div>
+</div></div>
+<p class="note">Select a square for exact counts. Positive values favor the extra loss. Cells show percentage points, rounded to whole numbers. Color saturates at ±20 points. The interval resamples scenes, keeping every schedule together.</p>
+</div>
+<p class="finding" id="g-conclusion">In Catch, a separate projection or a lighter loss recovered most of the lost accuracy. Neither beat direct training.</p>
+<p class="d-lede">How much does the choice of four schedules matter? I tried all 58,905 subsets of the same grid after scoring. With all training timings represented, direct won every subset in Catch. In Doom, the extra latent loss won 65.7% of subsets. The original four favored direct. Subsets overlap heavily.</p>
+<p class="note"><a href="docs/reversals.md">Follow-up notebook</a> &nbsp; / &nbsp; <a href="plans/doom_grid_intervals.csv">Doom intervals</a> &nbsp; / &nbsp; <a href="plans/catch_grid_intervals.csv">Catch intervals</a></p>
+</section>
 </main>
 <footer><div class="wrap flex"><a href="index.html">Pilot explorer ↗</a><a href="README.md">Reproduce ↗</a><a href="results.json">Results JSON ↗</a><a href="#start">Top ↑</a></div></footer>
 <script type="application/json" id="results-json">__DOOMED_RESULTS__</script>
 <script>
 const el=id=>document.getElementById(id);
-const {models,policies,pilot,motion,decision}=JSON.parse(el('results-json').textContent);
+const {models,policies,pilot,motion,decision,plans}=JSON.parse(el('results-json').textContent);
 const pct=n=>(100*n).toFixed(1)+'%';
 const ci=pair=>pair ? pair.map(x=>(x*100).toFixed(1)).join('–')+'%' : '—';
 const keys=Object.keys(models);
@@ -768,6 +849,50 @@ function renderDecision(){
 }
 document.querySelectorAll('[data-dcase]').forEach(b=>b.onclick=()=>{dCase=b.dataset.dcase;renderDecision()});
 renderDecision();
+const planNames={direct:'Direct',jepa:'JEPA-style',shuffle:'Shuffled future',pixel:'Pixels',last:'Last frame',history:'No schedule',plan:'No images'};
+el('plan-table').innerHTML='<table><thead><tr><th>Model</th><th>Doom · 242</th><th>Catch · 1,502</th></tr></thead><tbody>'+Object.entries(planNames).map(([k,name])=>'<tr><th scope="row">'+name+'</th>'+['doom','catch'].map(d=>'<td>'+pct(plans[d].first[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+let world='catch',turns='B25';
+function showGrid(){
+ const scope=el('g-scope').value,method=el('g-method');
+ method.querySelector('option[value="shuffle"]').disabled=scope==='expanded';
+ if(scope==='expanded'&&method.value==='shuffle')method.value='jepa';
+ const ref=scope+'_direct',key=scope+'_'+method.value;
+ const g=plans[world],c=g.intervals[key],grid=el('turn-grid');
+ const fmt=(q,n=1)=>{const v=Number((q*100).toFixed(n));return (v>0?'+':'')+v.toFixed(n).replace('-','−')};
+ const total=g.full[key],methodName=method.selectedOptions[0].text;
+ el('reversals').querySelector('.g-total').innerHTML='<span class="mono">'+world+' · All 36 schedules</span><b style="color:'+(c.delta>0?'var(--mint)':'#ff886d')+'">'+fmt(c.delta)+' pp</b><span class="mono">95% interval &nbsp; '+fmt(c.lo,2)+' to '+fmt(c.hi,2)+'</span><p>'+pct(total.accuracy)+' with '+methodName+' training vs '+pct(g.full[ref].accuracy)+' direct. '+total.decisive.toLocaleString('en-US')+' decisive cases.</p>';
+ grid.innerHTML='<span></span>'+Array.from({length:8},(_,i)=>'<span>'+(i+2)+'</span>').join('');
+ function choose(menu){
+   turns=menu;
+   const a=Number(menu[1]),b=Number(menu[2]),r=g.cells[menu];
+   grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.menu===menu));
+   const path=Array.from({length:10},(_,i)=>i>=a&&i<b?'<span class="back">R</span>':'<span>L</span>').join('');
+   el('reversals').querySelector('.g-example').innerHTML='<strong class="mono">Reverse after tics '+a+' and '+b+'</strong><div class="g-path">'+path+'</div><p>Left first vs its mirror. '+methodName+' got <strong>'+r[key]+' / '+r.decisive+'</strong> right. Direct got <strong>'+r[ref]+' / '+r.decisive+'</strong>.</p>';
+ }
+ for(let a=1;a<=8;a++){
+   grid.insertAdjacentHTML('beforeend','<span>'+a+'</span>');
+   for(let b=2;b<=9;b++){
+     if(a>=b){grid.insertAdjacentHTML('beforeend','<span></span>');continue}
+     const menu='B'+a+b,r=g.cells[menu],q=(r[key]-r[ref])/r.decisive;
+     const elmt=document.createElement('button'),z=Math.min(1,Math.abs(q)*5),end=q>0?[0,117,101]:[173,50,24];
+     elmt.textContent=fmt(q,0);
+     elmt.dataset.menu=menu;
+     elmt.title='Turn after '+a+' and '+b+' · '+fmt(q,2)+' pp';
+     elmt.setAttribute('aria-label',elmt.title);
+     elmt.style.background='rgb('+[228,224,214].map((v,i)=>Math.round(v*(1-z)+end[i]*z)).join(',')+')';
+     elmt.style.color=z>.63?'white':'var(--ink)';
+     elmt.onclick=()=>choose(menu);
+     grid.append(elmt);
+   }
+ }
+ choose(turns);
+ document.querySelectorAll('[data-world]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.world===world));
+}
+document.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>{world=b.dataset.world;showGrid()});
+el('g-scope').onchange=showGrid;
+el('g-method').onchange=showGrid;
+showGrid();
+
 
 </script>
 </body>

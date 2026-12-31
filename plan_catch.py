@@ -28,8 +28,9 @@ def render(paddle, ball, y):
     return np.tile(grey.reshape(len(grey), -1), (1, 3))
 
 
-def scene(seed):
+def scene(seed, override=None):
     lead, v, menus = setup(seed, START["catch"])
+    menus = override or menus
     rng = np.random.default_rng(seed)
     x = rng.uniform(1, 38)
     dx = rng.choice([-1, 1]) * rng.uniform(0.8, 3.2)

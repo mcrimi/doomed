@@ -4,11 +4,13 @@
 
 I gave a player in ViZDoom one chance to move. Then I replayed the fight from the same seed and tried the other direction.
 
-**The model remembers momentum and predicts its effect badly.** On 133 pairs of fights where reversing momentum reversed the only escape, Action JEPA got both decisions right twice. Keeping its imagined futures and refitting the scorer raised that to 52. Giving the original scorer real future frames raised it to 50. [Read Experiment 05](docs/decision.md).
+**Does learning to predict the future help you choose a move?** I trained the same network with and without a forecasting loss. Then I asked it to choose between plans with two turns when it had only seen one. I repeated the experiment in a second simulator where the player has to catch a moving target.
 
-[Download the experiment](https://github.com/mcrimi/doomed/archive/refs/heads/main.zip) and open **doomed.html**. Choose **Decision** to compare interventions on the same fights. Choose **Motion** for the velocity heatmap and frozen probes. The report works offline.
+On the full timing grid with expanded training coverage, latent prediction added **0.86 percentage points** in Doom and cost **6.38 points** in Catch. In Doom, changing which four plans were tested could reverse the conclusion. In Catch, direct training won all 58,905 possible selections of four schedules. These are overlapping subsets of one test grid.
 
-[![Pairs won with different scoring rules on imagined and observed futures](docs/decision.png)](docs/decision.md)
+[Read the investigation](docs/reversals.md#results) or [download the repo](https://github.com/mcrimi/doomed/archive/refs/heads/main.zip) and open **doomed.html**. Choose **Plans** for the two-task comparison and interactive grid. The report works offline.
+
+[![Change in Catch accuracy from adding a latent prediction loss, for every pair of turn times](docs/reversals.png)](docs/reversals.md#results)
 
 ## The lab notebook
 
@@ -20,9 +22,12 @@ I gave a player in ViZDoom one chance to move. Then I replayed the fight from th
 | [03 · Move the walls, speed up the shots](docs/transfer.md) | With Action JEPA, 218 of 256 moving players survived in the original room, 200 in the taper, 160 with faster shots and 140 with both changes. | [4,096 decisions](transfer/trials.csv) · [Paired estimates](transfer/summary.json) |
 | [04 · Same spot, different momentum](docs/velocity.md) | At training shot speed, Action JEPA chose correctly in 52/52 decisive cases from rest and 71/179 at the highest player speeds. The probes could read relative lateral velocity far better than forward velocity on held-out speeds. | [7,200 decisions](velocity/choices.csv) · [Heatmap](velocity/heatmap.csv) · [Frozen probes](velocity/probes.csv) |
 | [05 · Where does the dodge break?](docs/decision.md) | The left–right difference still encodes motion. The original scorer uses it poorly, and the predicted change under momentum reversal usually points against the observed change. | [6,912 test decisions](decision/margins.csv) · [Paired comparisons](decision/results.csv) · [Alignment](decision/alignment.csv) |
-| [06 · One tic later](docs/moonshot.md) · proposed | Always guessing that one extra tic changes nothing gets 94.1% accuracy and misses every change in the pilot. Can a model locate those changes? | [Derivation and proposed test](docs/moonshot.md) |
+| [06 · Break the shortcut](docs/plans.md#results) | Waiting one tic changed the set of escapes in 109/800 fights. It never flipped the sole winning side. Matching on velocity, timing and action plan still left 129 opposite-winner pairs across unseen plans. | [Doom forks](plans/doom_forks.csv) · [Timing](plans/doom_timing.csv) |
+| [07 · Unseen action sequences](docs/plans.md#results) | On four unseen two-turn schedules, direct training got 227/242 decisive cases right versus 218/242 with a latent forecast loss. | [Test scores](plans/doom_scores.csv) · [Intervals](plans/doom_intervals.csv) |
+| [08 · Catch instead of dodge](docs/plans.md#results) | The same comparison in an independent interception task favored direct training by 19.6 points. | [Simulator](plan_catch.py) · [Test scores](plans/catch_scores.csv) |
+| [09 · Every two-turn schedule](docs/reversals.md#results) | Catch still showed a penalty across all 36 schedules. Reducing the forecast loss or adding a separate projection recovered most of it. | [Doom](plans/doom_grid_metrics.csv) · [Catch](plans/catch_grid_metrics.csv) · [All four-schedule subsets](plans/panels.csv) |
 
-[Snakeformer](https://github.com/mcrimi/snakeformer) taught me that a model can get almost every frame right and still break the game. Here I want to know which mistakes change a decision. The player faces two layouts of one [ViZDoom](https://vizdoom.farama.org/) scenario and has two actions. The experiment tests compact predictors trained from scratch. It says little about larger models or other maps.
+[Snakeformer](https://github.com/mcrimi/snakeformer) taught me that a model can get almost every frame right and still break the game. Here I want to know which mistakes change a decision. This repo uses [ViZDoom](https://vizdoom.farama.org/) Take Cover and a small interception simulator. The policies are compact networks trained from scratch. The results concern this training setup and these tasks. Neither agent searches over rollouts at inference.
 
 ## Reproduce
 
@@ -34,6 +39,19 @@ source .venv/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-ml.txt
 python -m unittest -v
+
+# Experiments 06–08. Collect and train in two environments.
+python plan_data.py
+python plan_catch.py
+python plan_train.py
+python plan_eval.py
+
+# Experiment 09. Requires local views from the first two commands above.
+python reversal_data.py
+python reversal_train.py
+python reversal_eval.py
+python schedule_audit.py
+python report.py
 
 # Experiment 05. The online and target networks stay frozen.
 python decision_data.py  # collect histories and both actual four-tic futures
@@ -62,10 +80,12 @@ python override.py    # 512 new episodes without the countdown
 python report.py      # regenerate doomed.html from recorded outcomes
 ```
 
+To verify Experiments 06–09 without training, run `python plan_eval.py`, `python reversal_eval.py` and `python schedule_audit.py` with the committed results.
+
 For the original pilot, follow [the separate instructions](PILOT.md). Running the commands replaces the corresponding outputs. To rebuild just the interactive report, use Python's standard library and the committed measurements with `python report.py`.
 
 ## Keeping this useful
 
-Each new run gets a [numbered note](docs/template.md). Commit the question, comparison, sample and stopping rule before evaluating on fresh seeds. Append what failed and what changed, link the raw outcomes and add a row above. Keep all branches from a seed in one split. Seeds 0–3059 have been used. Start new held-out work at 3060 or later and check for matching histories.
+Each new run gets a [numbered note](docs/template.md). Commit the question, comparison, sample and stopping rule before evaluating on fresh seeds. Append what failed and what changed, link the raw outcomes and add a row above. Keep all branches from a seed in one split. Seeds 0–9459 have been used. Start new held-out work at 9460 or later and check for matching histories.
 
-The next test should make it costly to follow momentum blindly. Can a predictor tell when waiting one more tic changes the only escape, holding position, velocity and shot direction as close as the engine allows? See [the timing proposal](docs/moonshot.md).
+**Research decision.** Close this comparison. The extra training loss missed its prespecified bar. The grid and intervention tests are worth keeping as a benchmark for checking whether a proposed improvement survives changes to action timing, task and training objective.

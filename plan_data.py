@@ -54,8 +54,9 @@ def simulate(game, commands, duration):
     return 1, images, available
 
 
-def doom_scene(game, seed):
+def doom_scene(game, seed, override=None):
     lead, v, menus = setup(seed, START["doom"])
+    menus = override or menus
     hit, threat = reference(game, seed, 10)
     rows = []
     images = []

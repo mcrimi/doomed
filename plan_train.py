@@ -45,8 +45,12 @@ class Policy(nn.Module):
         if kind == "history":
             commands = torch.tensor([1.0, -1.0])[None, :, None].expand_as(commands)
         h = self.encoder(history).flatten(1)[:, None, None, :]
-        h = h.expand(-1, len(commands), 2, -1)
-        a = commands[None].expand(len(history), -1, -1, -1)
+        h = h.expand(-1, commands.shape[-3], 2, -1)
+        a = (
+            commands[None].expand(len(history), -1, -1, -1)
+            if commands.ndim == 3
+            else commands
+        )
         pred = self.transition(torch.cat((h, a), -1))
         return self.head(pred).squeeze(-1), pred.unflatten(-1, (2, 32))
 
@@ -100,26 +104,39 @@ def forecast_loss(kind, pred, target, frames, valid, offset):
     return (error * valid).sum() / valid.sum().clamp_min(1)
 
 
-def fit(data, kind, seed):
+def fit(data, kind, seed, *, train_commands=None, test_menus=TEST):
     h, images, mask, y = data
     torch.manual_seed(seed)
     net = Policy()
     extra = []
+    latent = kind in ("jepa", "shuffle", "light", "projection")
+    if kind == "projection":
+        projection = nn.Linear(64, 64)
+        nn.init.eye_(projection.weight)
+        nn.init.zeros_(projection.bias)
+        extra = list(projection.parameters())
     if kind == "pixel":
         target = nn.Linear(32, 1200)
         extra = list(target.parameters())
-    elif kind in ("jepa", "shuffle"):
+    elif latent:
         target = deepcopy(net.encoder).requires_grad_(False)
     opt = torch.optim.AdamW([*net.parameters(), *extra], lr=0.001, weight_decay=0.01)
     gen = torch.Generator().manual_seed(seed)
     rng = np.random.default_rng(seed)
-    cmd = actions(TRAIN)
+    cmd = actions(TRAIN) if train_commands is None else train_commands
     for _ in range(EPOCHS):
         for idx in torch.randperm(len(y), generator=gen).split(32):
-            logits, pred = net(h[idx], cmd, kind)
+            logits, pred = net(h[idx], cmd if cmd.ndim == 3 else cmd[idx], kind)
             loss = supervised(logits, y[idx])
-            if kind in ("jepa", "shuffle", "pixel"):
-                loss = loss + 0.25 * forecast_loss(
+            if kind == "norm":
+                valid = mask[idx]
+                loss = loss + 0.25 * (
+                    pred.square().mean(-1) * valid
+                ).sum() / valid.sum().clamp_min(1)
+            if kind == "projection":
+                pred = projection(pred.flatten(-2)).unflatten(-1, (2, 32))
+            if latent or kind == "pixel":
+                loss = loss + (0.025 if kind == "light" else 0.25) * forecast_loss(
                     kind,
                     pred,
                     target,
@@ -130,15 +147,15 @@ def fit(data, kind, seed):
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-            if kind in ("jepa", "shuffle"):
+            if latent:
                 with torch.no_grad():
                     for a, b in zip(
                         target.parameters(), net.encoder.parameters(), strict=True
                     ):
                         a.lerp_(b, 0.02)
     with torch.inference_mode():
-        out = net.eval()(h[NFIT:], actions(TEST), kind)[0].numpy()
-        if out.shape != (NTEST, len(TEST), 2) or not np.isfinite(out).all():
+        out = net.eval()(h[NFIT:], actions(test_menus), kind)[0].numpy()
+        if out.shape != (NTEST, len(test_menus), 2) or not np.isfinite(out).all():
             raise ValueError("Bad prediction")
         return out.reshape(-1, 2)
 

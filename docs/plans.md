@@ -1,5 +1,7 @@
 # 06–08 · When does predicting a future help?
 
+[Jump to results](#results) · [Reproduce](#reproduce)
+
 ## Protocol before fresh collection
 
 [05](decision.md) showed the scorer could miss a strong cue. The primary ±4 test was solvable just by following momentum. This series asks whether explicit future supervision helps a controller compare action sequences it has never trained on. It tests an advantage of learning to predict, not a logical requirement for planning.
@@ -37,3 +39,70 @@ The JEPA-style variant adds 0.25 times mean squared error to the per-vector laye
 Use AdamW (learning rate 0.001, weight decay 0.01), 20 epochs, 32 scenes per batch with all seven menus and both sides, seeds 17, 29, 43, identical minibatch orders. Use the final weights. Store raw test logits and per-fit metrics. The H/W average precision control ranks by the change frequency at each lead on calibration data. Group equal thresholds when computing average precision. Report the test velocity/lead/menu table with hindsight as an upper bound for rules using just those variables.
 
 **Second environment.** Independent seeds 5460–7059 for training, 7060–7859 for test. Render a 40 × 30 arena, fixed center start x=19.5, positive velocity to the left. A target moves down 1.6 pixels per tic to reach y=26 at the chosen lead. It starts uniformly on [1,38] horizontally with random signed speed of magnitude uniform on [0.8,3.2] and reflects off those limits. Catcher velocity updates as 0.78 times old velocity plus 0.65 times signed command, then position subtracts velocity. Clamp center to [4,35] with speed reset at a wall. Catch if horizontal gap at arrival is at most five pixels. Render prior catcher positions by constant-velocity extrapolation. No outcome marker in future images. This is a separate task with separate weights, where the player must intercept instead of evading. All 08 thresholds and model choices are frozen before either model comparison.
+
+## Results
+
+**Direct outcome training wins the primary comparison.** Adding a JEPA-style future loss to the same decision network offers no reliable gain in Doom. It hurts substantially in the independent catching task. The [initial protocol](https://github.com/mcrimi/doomed/blob/58c6949/docs/plans.md) and [fixed training details](https://github.com/mcrimi/doomed/blob/55c03fb/docs/plans.md) preceded scoring.
+
+### 06 · How much of the shortcut survived?
+
+Both environments cleared the support thresholds. A decision is decisive when exactly one of the two mirrored plans succeeds. The two plans differ only in which side goes first. For example, B25 starts in one direction for two tics, reverses for three, then resumes its initial direction. The agent sees its history and the full ten-command candidate. It gets neither a clock nor access to the simulator.
+
+| Test on 800 scenes per task | Doom | Catch |
+|---|---:|---:|
+| One tic of waiting changes the successful set | 109 | 45 |
+| One tic swaps the sole winning side | 0 | 0 |
+| Reversing after 2 versus 8 tics swaps the sole winner | 33 | 183 |
+| Opposite-winner pairs matched on lead, motion and schedule across unseen plans | 129 | 1,242 |
+| Decisive two-turn comparisons | 242 | 1,502 |
+| Distinct scenes contributing those comparisons | 115 | 544 |
+
+Retire the original [one-tic flip proposal](moonshot.md) for this scenario. Waiting sometimes removes or creates an escape but never switched the only winner directly. In Doom, on 31 of 33 R2/R8 flips, starting R8 with momentum and R2 against it would solve both decisions. Instead, match scenes with **identical** velocity, lead and menu and opposite answers. These require evidence beyond the three matching variables. Counts are pairs of decisions, with potential reuse of scenes across menus.
+
+The sample is thin in Doom. Only 242 of 3,200 two-turn decisions distinguish the options. Even with perfect hindsight one could improve overall two-turn survival from 49.7% with a coin to 53.4%. A lookup table given true motion, lead, schedule and the majority winning side **from test labels** can get 82.6% decisive accuracy. The balanced score limits such a rule to 50%. [Doom counts](../plans/doom_support.json) · [Catch counts](../plans/catch_support.json)
+
+### 07 and 08 · Compare the same policies in two worlds
+
+Each cell is accuracy among decisive two-turn decisions on fresh test seeds. Bold marks the primary baseline. The balanced columns weight the two winning sides equally inside each matched stratum. A stratum with only one winning side contributes zero balanced weight.
+
+| Training or input | Doom | Balanced | Catch | Balanced |
+|---|---:|---:|---:|---:|
+| **Direct, history and plan** | **93.8%** | **87.5%** | **79.8%** | **80.6%** |
+| + latent prediction | 90.1% | 74.0% | 60.1% | 60.4% |
+| + shuffled latent prediction | 90.9% | 78.4% | 61.5% | 62.6% |
+| + pixel prediction | 92.1% | 79.2% | 69.1% | 69.6% |
+| Last frame and plan | 89.7% | 84.5% | 54.5% | 54.1% |
+| History and initial side only | 61.2% | 45.2% | 60.9% | 60.0% |
+| Plan only | 57.9% | 50.0% | 50.1% | 50.0% |
+
+- **Doom.** Latent prediction got 218/242 versus 227/242 direct. Change −3.7 percentage points, paired 95% interval [−7.8, +0.8]. The two models solved 25 and 34 of 42 matched pairs respectively. Across the individual fits the differences were −5, +3 and −7 correct decisions. Six test histories exactly matched training inputs. Removing them leaves 240 decisive cases and accuracies of 90.4% versus 93.8%. No exact matches to the training history fingerprints from 01.
+- **Catch.** Latent prediction got 903/1,502 versus 1,198/1,502 direct. Change −19.6 points [−22.6, −16.5]. It solved both members in 227/626 pairs versus 410/626 direct. Individual fits lost 280, 197 and 294 decisions. There were no exact input matches. A single frame is close to chance. The ordered history carries a useful visual cue about the target's motion.
+- **Shuffled target control.** Correct scene pairing changed the latent score relative to shuffled by −0.8 points [−3.4, +1.8] in Doom and −1.4 [−3.4, +0.7] in Catch. Neither establishes a benefit. The shuffle preserves menu, side and the future's own availability mask.
+- **Timing is a different task.** In Doom, ranking H/W option changes by their predicted probability shift yielded average precision of 0.280 direct, 0.331 latent and 0.386 pixels versus 0.174 timing only and 0.136 constant. In Catch the corresponding numbers are 0.141, 0.122, 0.096, 0.172 and 0.056. This exploratory timing result does not replicate.
+
+The auxiliary comparison concerns training signals for a shared policy bottleneck. The direct policy can learn implicit dynamics. The test does not compare a search planner with a reactive policy. Both have full access to the candidates, and the longer-term outcomes are supervised for every training plan. A 4- and 8-tic forecast can emphasize information irrelevant to the final outcome. Only three initialization seeds were used. Intervals condition on those fits, resampling scenes with all their menus together.
+
+**Decision.** Neither domain clears the positive threshold. Follow the large Catch failure into [Experiment 09](reversals.md). Does the penalty persist across the entire schedule grid, and does it require a prediction target?
+
+### Reproduce
+
+| Files | Doom | Catch |
+|---|---|---|
+| All forks and frame availability | [labels](../plans/doom_forks.csv) | [labels](../plans/catch_forks.csv) |
+| Test logits by seed, menu, model, initialization and side | [scores](../plans/doom_scores.csv) | [scores](../plans/catch_scores.csv) |
+| Accuracy, matched pairs and survival | [metrics](../plans/doom_metrics.csv) | [metrics](../plans/catch_metrics.csv) |
+| Paired bootstrap differences | [intervals](../plans/doom_intervals.csv) | [intervals](../plans/catch_intervals.csv) |
+| Detecting changes after one tic | [average precision](../plans/doom_timing.csv) | [average precision](../plans/catch_timing.csv) |
+
+[Data collection](../plan_data.py) recorded 38,400 branches per task. In Doom 2,593 of 76,800 follow-up frames were unavailable due to death. The auxiliary loss masks them and retains all survival labels. [Catch](../plan_catch.py) renders all frames. Inputs are grayscale, with exact overlap flags computed from the pooled RGB arrays before conversion. The `fresh` metrics exclude input matches to this fit set or original training. Similar scenes can recur.
+
+Install [dependencies](../README.md#reproduce), then run from the project root. The final command alone recomputes tables from committed scores.
+
+```sh
+python plan_data.py
+python plan_catch.py
+python plan_train.py
+python plan_eval.py
+```
+
+[Training](../plan_train.py) runs the three initializations in separate single-thread processes. [Evaluation](../plan_eval.py) assigns half credit for ties. Accuracy and survival count decisions, matched success counts pairs. Reported fractions pool decisions across menus. Repeated scenes remain in one split.

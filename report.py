@@ -9,6 +9,43 @@ from analyze import read
 ROOT = Path(__file__).resolve().parent
 
 
+def plan_data():
+    def table(task, name):
+        with (ROOT / "plans" / f"{task}_{name}.csv").open() as f:
+            return list(csv.DictReader(f))
+
+    result = {}
+    for task in ("doom", "catch"):
+        result[task] = {
+            "first": {
+                r["model"]: float(r["accuracy"])
+                for r in table(task, "metrics")
+                if r["family"] == "double"
+                and r["init"] == "ensemble"
+                and r["subset"] == "full"
+            },
+            "full": {
+                r["model"]: {
+                    "accuracy": float(r["accuracy"]),
+                    "decisive": int(r["decisive"]),
+                }
+                for r in table(task, "grid_metrics")
+                if r["init"] == "ensemble" and r["subset"] == "all"
+            },
+            "cells": {
+                r["menu"]: {k: float(v) for k, v in r.items() if k != "menu"}
+                for r in table(task, "grid_schedules")
+            },
+            "intervals": {
+                r["model"]: {k: float(r[k]) for k in ("delta", "lo", "hi")}
+                for r in table(task, "grid_intervals")
+                if r["subset"] == "all"
+                and r["vs"] == r["model"].split("_")[0] + "_direct"
+            },
+        }
+    return result
+
+
 def decision_data():
     counts = {}
     with (ROOT / "decision/responses.csv").open() as f:
@@ -77,6 +114,7 @@ def render(data, pilot):
     report = {"models": data["models"], "policies": {}, "pilot": pilot}
     report["motion"] = motion_data()
     report["decision"] = decision_data()
+    report["plans"] = plan_data()
     report["shifts"] = json.loads((ROOT / "transfer/summary.json").read_text())
     for name in ("idle", "moving"):
         policy = data["policies"][name]
