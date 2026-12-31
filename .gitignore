@@ -7,3 +7,4 @@ weights/
 velocity/views.npz
 velocity/forks.csv
 decision/views.npz
+plans/*_views.npz
