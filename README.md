@@ -12,6 +12,8 @@ On the full timing grid with expanded training coverage, latent prediction added
 
 [![Change in Catch accuracy from adding a latent prediction loss, for every pair of turn times](docs/reversals.png)](docs/reversals.md#results)
 
+**Does the way we test models matter outside games?** On [two public benchmarks](docs/external.md#results), I compared reusing the same three variants for every example with drawing three afresh each time. On corrupted digits, the error in estimated accuracy gaps fell by 97%, yet every fixed panel already picked the right winners. On multilingual inference, the reduction missed our threshold and the closest comparison produced more mistaken ties. The two-task test failed.
+
 ## The lab notebook
 
 | Experiment | What we learned | Evidence |
@@ -27,6 +29,7 @@ On the full timing grid with expanded training coverage, latent prediction added
 | [08 · Catch instead of dodge](docs/plans.md#results) | The same comparison in an independent interception task favored direct training by 19.6 points. | [Simulator](plan_catch.py) · [Test scores](plans/catch_scores.csv) |
 | [09 · Every two-turn schedule](docs/reversals.md#results) | Catch still showed a penalty across all 36 schedules. Reducing the forecast loss or adding a separate projection recovered most of it. | [Doom](plans/doom_grid_metrics.csv) · [Catch](plans/catch_grid_metrics.csv) · [All four-schedule subsets](plans/panels.csv) |
 | [10 · Four trials per scene](docs/sampling.md#results) | Drawing new schedules for each scene cut the wrong-verdict rate from 15.64% to 4.81% versus a fixed stratified panel. Globally balancing the draws missed the adoption bar. | [All eight comparisons](plans/sampling.csv) · [Decision](plans/sampling.json) |
+| [11 · Beyond our benchmark](docs/external.md#results) | Varying the test panel cut gap RMSE by 96.96% on MNIST-C and 22.76% on exploratory XNLI. Two XNLI pairs failed label alignment. | [All six comparisons](external/risks.csv) · [Decision](external/summary.json) · [Reproduce](docs/external.md#reproduction) |
 
 [Snakeformer](https://github.com/mcrimi/snakeformer) taught me that a model can get almost every frame right and still break the game. Here I want to know which mistakes change a decision. This repo uses [ViZDoom](https://vizdoom.farama.org/) Take Cover and a small interception simulator. The policies are compact networks trained from scratch. The results concern this training setup and these tasks. Neither agent searches over rollouts at inference.
 
@@ -49,6 +52,9 @@ python plan_eval.py
 
 # Experiment 10. Standalone audit of committed Experiment 09 results.
 python sampling.py
+
+# Experiment 11. Rescore archived model predictions with NumPy.
+python external_eval.py
 
 # Experiment 09. Requires local views from the first two commands above.
 python reversal_data.py
