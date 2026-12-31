@@ -1,0 +1,49 @@
+{
+  "seeds": 800,
+  "fit_matches": 0,
+  "old_matches": 0,
+  "absent_images": 0,
+  "H_W": {
+    "changes": 45,
+    "flips": 0,
+    "second_follows": 0
+  },
+  "R2_R8": {
+    "changes": 648,
+    "flips": 183,
+    "second_follows": 57
+  },
+  "known": {
+    "decisive": 739,
+    "seeds": 392,
+    "pairs": 304,
+    "table_ceiling": 0.5886332882273342,
+    "oracle": 0.461875,
+    "coin": 0.2309375
+  },
+  "single": {
+    "decisive": 1470,
+    "seeds": 707,
+    "pairs": 616,
+    "table_ceiling": 0.5809523809523809,
+    "oracle": 0.4925,
+    "coin": 0.2628125
+  },
+  "double": {
+    "decisive": 1502,
+    "seeds": 544,
+    "pairs": 626,
+    "table_ceiling": 0.5832223701731025,
+    "oracle": 0.5053125,
+    "coin": 0.270625
+  },
+  "all": {
+    "decisive": 3711,
+    "seeds": 775,
+    "pairs": 1546,
+    "table_ceiling": 0.583400700619779,
+    "oracle": 0.4915,
+    "coin": 0.2595625
+  },
+  "usable": true
+}
